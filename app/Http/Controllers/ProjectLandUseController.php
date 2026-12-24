@@ -82,7 +82,8 @@ class ProjectLandUseController extends Controller
         $phaseId    = null;
         if ($isCompound) {
             $phase = $this->pickPhase($request, $project->compoundLands()->get(['id']));
-            abort_if($phase === null, 404);
+            // a phase that was deleted meanwhile: its numbers do not belong to the first one
+            abort_if($phase === null || ($request->filled('phase') && $phase->id !== (int) $request->input('phase')), 404);
             $phaseId = $phase->id;
         }
 
@@ -112,6 +113,8 @@ class ProjectLandUseController extends Controller
 
         // all or nothing: if the save fails halfway, the old rows stay
         DB::transaction(function () use ($request, $project, $data, $phaseId) {
+            OpenedVersion::hold($project);
+            abort_if($phaseId !== null && $project->compoundLands()->whereKey($phaseId)->doesntExist(), 404);
             OpenedVersion::check($request->input('version'), $project, fn () => $this->version($project, $phaseId));
 
             if (! empty($data['default_basis'])) {

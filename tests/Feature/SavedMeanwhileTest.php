@@ -235,6 +235,103 @@ class SavedMeanwhileTest extends TestCase
         }
     }
 
+    /** Only what was typed for a unit that is gone is lost: anything else that changed in the property is no reason to refuse. */
+    public function test_a_unit_added_while_the_sales_plan_was_typed_does_not_refuse_it(): void
+    {
+        [, $saveProperty, $form] = $this->property('projects.buildings');
+        $project = (int) $this->sent('projects.buildings.update')['params'][0];
+        $phase = $this->sent('projects.sales-plan.update', $project)['data']['phases'][0];
+        $page = fn () => $this->props("/projects/$project/sales-plan/edit")['phases'][0];
+        $plan = fn () => DB::table('sales_plans')->where('project_id', $project)->first();
+        $mine = function (array $opened, float $commission, callable $row) use ($phase, $plan) {
+            $rows = array_map(fn ($u) => ['key' => $u['key']] + $row($u) + ['units_for_sale' => null, 'price_per_sqm' => null, 'installment_plan_id' => null], $opened['inventory']['unit_types']);
+
+            return ['phases' => [['version' => $opened['version'], 'plans' => [['id' => $plan()->id, 'agent_percent' => $commission, 'unit_rows' => $rows] + $phase['plans'][0]]] + $phase]];
+        };
+        $save = route('projects.sales-plan.update', $project);
+        $priced = fn () => ['units_for_sale' => 1, 'price_per_sqm' => 21000];
+
+        // a unit type is added
+        $opened = $page();
+        $property = $form();
+        foreach ($property['floors'][0]['units'] as $i => $unit) {
+            $property['floors'][0]['units'][$i]['count'] = max(1, $unit['count'] - 1);
+        }
+        $property['floors'][0]['units'][] = ['name' => 'Small flat', 'count' => 1, 'saleable_area_sqm' => 10] + array_diff_key($unit, ['id' => 1]);
+        $this->put($saveProperty, $property)->assertSessionHasNoErrors();
+        $this->put($save, $mine($opened, 3.5, $priced))->assertSessionHasNoErrors();
+        $this->assertSame(3.5, (float) $plan()->agent_percent);
+        $this->assertCount(count($opened['inventory']['unit_types']), json_decode($plan()->unit_rows, true));
+
+        // a unit type is renamed: nothing was typed for it, so nothing is lost
+        $opened = $page();
+        $old = collect($opened['inventory']['unit_types'])->pluck('key');
+        $this->put($saveProperty, $this->renamed($form(), 'Sea flat') + ['confirm_removal' => true])->assertSessionHasNoErrors();
+        $gone = $old->diff(collect($page()['inventory']['unit_types'])->pluck('key'));
+        $this->assertCount(1, $gone);
+        $opened['version'] = $page()['version'];           // the rename changed the saved plan as well: this page has the plan of now, with the old unit
+        $this->put($save, $mine($opened, 4.5, fn ($u) => $gone->contains($u['key']) ? [] : $priced()))->assertSessionHasNoErrors();
+        $this->assertSame(4.5, (float) $plan()->agent_percent);
+
+        // a price was typed for it: refused, and the saved plan stays
+        $this->put($save, $mine($opened, 5.5, $priced))->assertSessionHasErrors('version');
+        $opened['version'] = $page()['version'];
+        $this->put($save, $mine($opened, 5.5, $priced))->assertSessionHasErrors(['version' => __('projects.changed_since_opened')]);
+        $this->assertSame(4.5, (float) $plan()->agent_percent);
+    }
+
+    // ── a phase that was deleted meanwhile ───────────────────────
+
+    /** @return array{0: int, 1: list<int>} a compound of 80 million with phases A 50%, B 25%, C 25% */
+    private function compound(): array
+    {
+        $id = $this->insertRow('projects', ['company_id' => $this->full['company'], 'name' => 'Compound', 'currency' => 'EGP', 'project_types' => json_encode(['residential']), 'setup_type' => 'compound',
+            'land_mode' => 'whole', 'status' => 'draft', 'start_month' => '2026-01-01', 'duration_months' => 60, 'created_by' => $this->full['admin']->id]);
+        $this->insertRow('project_lands', ['project_id' => $id, 'land_area_sqm' => 10000, 'total_land_cost' => 80000000, 'payment_mode' => 'cash', 'cash_month_offset' => 0]);
+
+        return [$id, array_map(fn ($share) => $this->insertRow('compound_lands', ['project_id' => $id, 'name' => "Phase $share", 'land_area_sqm' => 100 * $share, 'land_share_percent' => $share]), [50, 25, 25])];
+    }
+
+    public function test_a_phase_deleted_twice_shares_its_land_once(): void
+    {
+        [$id, $phases] = $this->compound();
+        $delete = fn () => $this->delete(route('projects.compound-lands.destroy', [$id, $phases[2]]));
+
+        // the first of the two is done while the second waits
+        $this->beforeTheLock(fn () => DB::table('compound_lands')->where('id', $phases[2])->delete());
+        $delete()->assertNotFound();
+
+        // control: one delete hands its 25% over, and the land still costs 80 million
+        $delete()->assertSessionHasNoErrors();
+        $left = DB::table('compound_lands')->where('project_id', $id)->get();
+        $this->assertEqualsWithDelta(100.0, $left->sum('land_share_percent'), 0.01);
+        $this->assertEqualsWithDelta(80000000.0, $left->sum('total_land_cost'), 1);
+    }
+
+    public function test_the_land_use_of_a_deleted_phase_is_not_saved_on_another_one(): void
+    {
+        [$id, [$a, $b, $c]] = $this->compound();
+        $save = fn (?int $phase, array $more = []) => $this->put("/projects/$id/land-use" . ($phase ? "?phase=$phase" : ''), $more + ['rows' => [['category' => 'residential', 'land_share_percent' => 35, 'construction_percent' => 50, 'max_floors' => 5]]]);
+        $on = fn () => DB::table('project_land_uses')->where('project_id', $id)->pluck('compound_land_id')->all();
+
+        $version = $this->props("/projects/$id/land-use?phase=$b")['version'];
+        $this->delete(route('projects.compound-lands.destroy', [$id, $b]))->assertSessionHasNoErrors();
+        $save($b, ['version' => $version])->assertNotFound();
+        $save($b)->assertNotFound();
+        $this->assertSame([], $on());
+
+        // deleted while the save waits for its turn
+        $this->beforeTheLock(fn () => DB::table('compound_lands')->where('id', $c)->delete());
+        $save($c)->assertNotFound();
+        $this->assertSame([], $on());
+
+        // control
+        $save($c)->assertSessionHasNoErrors();
+        $this->assertSame([$c], $on());
+        $save(null)->assertSessionHasNoErrors();           // no phase named: the first one, as the page opens it
+        $this->assertEqualsCanonicalizing([$a, $c], $on());
+    }
+
     // ── a phase deleted while the setup expenses are saved ───────
 
     public function test_no_setup_expense_stays_on_a_deleted_phase(): void

@@ -23,6 +23,7 @@
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import axios from 'axios';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { leaveNewForm } from '@/Utils/freshAfterBack';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProjectNav from '@/Components/ProjectNav.vue';
 import SettingsModal from '@/Components/SettingsModal.vue';
@@ -215,7 +216,7 @@ const canSave = computed(() => !form.processing && form.plans.every((p) => p.exp
     && (p.allocation_base !== 'manual' || p.scope === 'property' || Math.abs(manualTotal(p) - 100) < 0.001)));
 function submit() {
     // the server goes back to the list when the save works
-    form.transform((d) => ({ version: opened, plans: d.plans.map(payload) })).put(route('projects.soft-costs.update', props.project.id), showErrors);
+    form.transform((d) => ({ version: opened, plans: d.plans.map(payload) })).put(route('projects.soft-costs.update', props.project.id), { ...showErrors, ...leaveNewForm() });
 }
 </script>
 

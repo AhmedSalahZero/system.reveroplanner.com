@@ -18,6 +18,7 @@
 import { computed, reactive, ref, watch, onBeforeUnmount } from 'vue';
 import axios from 'axios';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { leaveNewForm } from '@/Utils/freshAfterBack';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProjectNav from '@/Components/ProjectNav.vue';
 import SalesBars from '@/Components/SalesBars.vue';
@@ -129,7 +130,7 @@ const canSave = computed(() => !form.processing);
 
 function submit() {
     const i = active.value;
-    form.transform((d) => ({ phases: [phasePayload(d.phases[i])] })).put(route('projects.rent-plan.update', props.project.id));
+    form.transform((d) => ({ phases: [phasePayload(d.phases[i])] })).put(route('projects.rent-plan.update', props.project.id), leaveNewForm());
 }
 
 </script>

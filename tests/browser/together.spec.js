@@ -404,10 +404,51 @@ for (const [lang, size] of [['en', 'desktop'], ['ar', 'phone']]) {
         await leave();
         await send(a, { method: 'delete', url: `/projects/${id}` });
         await a.page.goBack();
-        await expect(notice).toContainText(lang === 'ar' ? 'تم حذف هذه الصفحة' : 'This page was removed');
+        await expect(notice).toContainText(lang === 'ar' ? 'تم الحذف من قبل' : 'This was deleted');
         await expect(notice).not.toContainText(lang === 'ar' ? 'لم يتم الحفظ' : 'Not saved');
         expect(await a.page.locator('iframe').count()).toBe(0);
         await a.shot(`back-deleted--${lang}-${size}`);
+    });
+}
+
+// ── Back after something new was added: the list, not an empty form that adds it a second time ──
+for (const [name, list, table, column] of [['soft cost', 'soft-costs', 'soft_cost_plans', 'amount'], ['sales plan', 'sales-plan', 'sales_plans', 'name'], ['rent plan', 'rent-plan', 'rent_plans', 'name']]) {
+    test(`a new ${name}: Back goes to the list, and it is saved once`, async ({ open }) => {
+        const a = await open({ role: 'admin' });
+        await a.page.goto('/projects');
+        const id = await copyOf(a, ids().race.project);
+        const all = () => rows(`select ${column} v from ${table} where project_id = ${id} order by id`).map((r) => r.v);
+        const before = all().length;
+        await goTo(a.page, `/projects/${id}/${list}`);
+        await a.page.locator('main a[href*="new=1"]').first().click(); await a.page.waitForURL(/new=1/); await ready(a.page);
+        if (name === 'soft cost') {
+            const item = a.page.locator('main select').first();
+            await item.selectOption((await item.locator('option').evaluateAll((o) => o.map((x) => x.value).filter(Boolean)))[0]);
+            await T(a.page, 'amount').first().fill('4000000');
+        }
+        await press(a.page); await ready(a.page);
+        expect(all()).toHaveLength(before + 1);
+        await a.page.goBack(); await ready(a.page);
+        expect(new URL(a.page.url()).pathname + new URL(a.page.url()).search).toBe(`/projects/${id}/${list}`);
+        // the saved one opens with its own values, and a change is saved on it
+        await a.page.locator('main a[href*="plan="]').last().click(); await a.page.waitForURL(/plan=/); await ready(a.page);
+        if (name === 'soft cost') { expect(await money(T(a.page, 'amount').first())).toBe(4000000); await T(a.page, 'amount').first().fill('4500000'); }
+        await press(a.page); await ready(a.page);
+        expect(all()).toHaveLength(before + 1);
+        if (name === 'soft cost') expect(Number(all().at(-1))).toBe(4500000);
+        expect(a.problems).toEqual([]);
+        await send(a, { method: 'delete', url: `/projects/${id}` });
+    });
+}
+
+for (const [lang, size] of [['en', 'desktop'], ['ar', 'phone']]) {
+    test(`a cost that a colleague deleted first: the message speaks of it, not of the page, ${lang} ${size}`, async ({ open }) => {
+        const a = await open({ role: 'admin', lang, size });
+        const list = `/projects/${race().project}/soft-costs`;
+        await goTo(a.page, list);
+        await a.page.evaluate((u) => document.querySelector('#app').__vue_app__.config.globalProperties.$inertia.delete(u), `${list}/99999999`);
+        await expect(T(a.page, 'problem-notice')).toContainText(lang === 'ar' ? 'تم الحذف من قبل، أو لم تعد لديك صلاحية.' : 'This was deleted, or you no longer have access to it.');
+        await a.shot(`deleted-first--${lang}-${size}`);
     });
 }
 

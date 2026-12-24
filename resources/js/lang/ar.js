@@ -2495,7 +2495,7 @@ export default {
     'Not saved.': 'لم يتم الحفظ.',
     'Not saved. Check the messages in red on this page.': 'لم يتم الحفظ. راجع الرسائل باللون الأحمر في هذه الصفحة.',
     'Sign in again in a new tab': 'تسجيل الدخول من جديد في نافذة جديدة',
-    'This page was removed, or you no longer have access to it.': 'تم حذف هذه الصفحة أو لم يعد لديك صلاحية لفتحها.',
+    'This was deleted, or you no longer have access to it.': 'تم الحذف من قبل، أو لم تعد لديك صلاحية.',
     'Too many requests in a short time. Wait a minute, then try again.': 'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.',
     'The numbers on this page do not include your last change.': 'الأرقام في هذه الصفحة لا تشمل آخر تعديل.',
     'Expand sidebar': 'فتح القائمة الجانبية',

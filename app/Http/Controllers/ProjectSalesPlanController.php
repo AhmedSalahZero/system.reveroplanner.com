@@ -41,7 +41,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Illuminate\Support\Collection;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -132,7 +131,7 @@ class ProjectSalesPlanController extends Controller
                 'saved'     => $models->isNotEmpty(),
                 'inventory' => $inventory,
                 'plans'     => $plans,
-                'version'   => $this->version($models, $inventory),
+                'version'   => OpenedVersion::of($models),
                 'summary'   => $this->slimPhase(SalesPlanService::computePhaseFrom($project, $inventory, $plans, null, $progress = ConstructionService::phaseProgress($project, $ph['id']))) + ['construction_linked' => $progress !== null],
             ];
         })->values();
@@ -155,10 +154,26 @@ class ProjectSalesPlanController extends Controller
         ]);
     }
 
-    /** The plans of a phase and the unit types they are typed for: a row of a unit that was renamed meanwhile would be left out. */
-    private function version(Collection $plans, array $inventory): string
+    /** A price or a number typed for a unit, a property or a use that was renamed or removed meanwhile would be left out of the save. */
+    private function losesTyped(array $plans, array $inventory): bool
     {
-        return OpenedVersion::ofValues([OpenedVersion::of($plans), collect($inventory['unit_types'])->pluck('key')->sort()->values()->all()]);
+        $known = [
+            'unit_rows'     => ['key', array_column($inventory['unit_types'], 'key')],
+            'property_rows' => ['building_id', array_column($inventory['properties'], 'building_id')],
+            'use_rows'      => ['category', array_column($inventory['uses'], 'category')],
+        ];
+        foreach ($plans as $plan) {
+            foreach ($known as $rows => [$name, $names]) {
+                foreach ((array) ($plan[$rows] ?? []) as $row) {
+                    $typed = array_filter(array_diff_key($row, [$name => 1]), fn ($value) => $value !== null && $value !== '');
+                    if ($typed !== [] && ! in_array((string) $row[$name], array_map('strval', $names), true)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
     }
 
     public function update(Request $request, Project $project): RedirectResponse
@@ -188,7 +203,10 @@ class ProjectSalesPlanController extends Controller
 
         DB::transaction(function () use ($project, $clean) {
             foreach ($clean as [$phaseId, $plans, $raw, $opened]) {
-                OpenedVersion::check($opened, $project, fn () => $this->version($project->salesPlans()->where('compound_land_id', $phaseId)->get(), SalesPlanInventory::forPhase($project, $phaseId)));
+                OpenedVersion::check($opened, $project, fn () => OpenedVersion::of($project->salesPlans()->where('compound_land_id', $phaseId)->get()));
+                if ($opened !== null && $this->losesTyped($raw, SalesPlanInventory::forPhase($project, $phaseId))) {
+                    throw ValidationException::withMessages(['version' => __('projects.changed_since_opened')]);
+                }
                 $existing = $project->salesPlans()->where('compound_land_id', $phaseId)->get()->keyBy('id');
                 $keep = [];
                 foreach ($plans as $n => $values) {

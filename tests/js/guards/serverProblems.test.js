@@ -96,7 +96,7 @@ describe('signed out while a form was filled', () => {
 describe('the server says no', () => {
     const page = 'projects.setup-expenses.edit-buildings';
     const notice = () => document.querySelector('[data-test="problem-notice"]')?.textContent.replace(/\s+/g, ' ') ?? '';
-    const NO = [[404, 'This page was removed, or you no longer have access to it.', 'تم حذف هذه الصفحة أو لم يعد لديك صلاحية لفتحها.'], [403, 'This page was removed, or you no longer have access to it.', 'تم حذف هذه الصفحة أو لم يعد لديك صلاحية لفتحها.'],
+    const NO = [[404, 'This was deleted, or you no longer have access to it.', 'تم الحذف من قبل، أو لم تعد لديك صلاحية.'], [403, 'This was deleted, or you no longer have access to it.', 'تم الحذف من قبل، أو لم تعد لديك صلاحية.'],
         [429, 'Too many requests in a short time. Wait a minute, then try again.', 'طلبات كثيرة في وقت قصير. انتظر دقيقة ثم حاول مرة أخرى.']];
 
     it.each(NO)('%s: a save', async (status, en, ar) => {

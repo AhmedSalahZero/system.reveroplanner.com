@@ -27,3 +27,9 @@ export function refreshAfterBack() {
         });
     });
 }
+
+/**
+ * For the save of a page that adds something new (?new=1). Back would open that page again as an empty form, and a
+ * second save would add the same thing twice. The page leaves the history with its save, so Back goes to the list.
+ */
+export const leaveNewForm = () => ({ replace: new URLSearchParams(window.location.search).has('new') });

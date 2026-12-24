@@ -153,6 +153,28 @@ class StatisticaImportDatesTest extends TestCase
         $this->assertSame(['1999-12-31' => 100.0], $this->import("Date,Value\n31/12/99,100\n")[0]);
     }
 
+    /** The long date of Windows and Excel, English and Arabic, with the name of the day, 3rd, or the month in Arabic. */
+    public function test_long_dates_are_read(): void
+    {
+        foreach (['"Friday, April 3, 2026"', 'Fri 03-Apr-2026', 'Fri. 3 April 2026', '3rd April 2026', '"April 3rd, 2026"', '3.Apr.2026', '3. April 2026',
+            '3 أبريل 2026', '3 ابريل 2026', '"الجمعة، 3 أبريل، 2026"', '٣ أبريل ٢٠٢٦', '3-إبريل-26', 'الجمعة 03/04/2026'] as $date) {
+            $this->assertSame(['2026-04-03' => 100.0], $this->import("Date,Value\n$date,100\n")[0], $date);
+        }
+        // the months as a computer set to Arabic (Egypt) shows them, and the other ways to write them
+        $months = [['يناير'], ['فبراير'], ['مارس'], ['أبريل', 'ابريل', 'إبريل'], ['مايو'], ['يونيو', 'يونيه'], ['يوليو', 'يوليه'], ['أغسطس', 'اغسطس'], ['سبتمبر'], ['أكتوبر', 'اكتوبر'], ['نوفمبر'], ['ديسمبر']];
+        foreach ($months as $i => $names) {
+            foreach ($names as $name) {
+                foreach (["$name-25", "$name 2025"] as $date) {
+                    $this->assertSame([sprintf('2025-%02d-01', $i + 1) => 100.0], $this->import("Date,Value\n$date,100\n")[0], $date);
+                }
+            }
+        }
+        // a day, a word or a day that does not exist is still no date
+        foreach (['Friday', 'الجمعة', 'أبريل', '3rd', '30 فبراير 2026', '31st April 2026', 'Friday April', 'Sunrise 3 April 2026'] as $text) {
+            $this->assertSame([[], '0 entries imported, 1 skipped.'], $this->import("Date,Value\n$text,100\n"), $text);
+        }
+    }
+
     /** Part of a date, or a word that a program would take for today: skipped and counted, never guessed. */
     public function test_what_is_not_a_whole_date_is_skipped(): void
     {

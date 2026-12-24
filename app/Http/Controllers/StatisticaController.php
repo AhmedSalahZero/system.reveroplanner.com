@@ -559,7 +559,7 @@ class StatisticaController extends Controller
     /** Only a date written in full, or a month with its year. Anything else is refused: a guess would be saved as another date. */
     private function readDate(string $text): string
     {
-        $text = $this->latinDigits($text);
+        $text = $this->plainDate($this->latinDigits($text));
         $time = '(?:[T\s]\s*\d{1,2}:.*)?';
         $year = '(?<year>\d{4}|\d{2})';
         $name = '(?<name>[a-z]{3,9})\.?';
@@ -572,7 +572,7 @@ class StatisticaController extends Controller
         $forms = [
             "~^(?<year>\d{4})[-/.](?<month>\d{1,2})[-/.](?<day>\d{1,2})$time$~i",       // 2026-04-03
             "~^(?<day>\d{1,2})[-/.](?<month>\d{1,2})[-/.]$year$time$~i",                // 03/04/2026 is 3 April
-            "~^(?<day>\d{1,2})[-/\s]\s*{$name}[-/,\s]\s*$year$time$~i",                // 3 April 2026, 3-Apr-26
+            "~^(?<day>\d{1,2})[-/.\s]\s*{$name}[-/.,\s]\s*$year$time$~i",             // 3 April 2026, 3-Apr-26, 3.Apr.2026
             "~^$name\s+(?<day>\d{1,2})(?:,\s*|\s+)(?<year>\d{4})$time$~i",              // April 3, 2026
             '~^(?<year>\d{4})[-/](?<month>\d{1,2})$~',                                  // 2026-04
             '~^(?<month>\d{1,2})[-/](?<year>\d{4})$~',                                  // 04/2026
@@ -594,6 +594,18 @@ class StatisticaController extends Controller
     }
 
     /** Apr, Sept or April. 0 when it is not a month. */
+    /** Friday, 3rd April 2026 and الجمعة، 3 أبريل 2026 without the name of the day and the ending of 3rd, the month in English. */
+    private function plainDate(string $text): string
+    {
+        $day = '(?:mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?|sun)(?:day)?|(?:ال)?(?:سبت|[أا]حد|[إا]ثنين|ثلاثاء|[أا]ربعاء|خميس|جمعة)';
+        $text = preg_replace(["~^(?:$day)[.,]?\s+~iu", '~\b(\d{1,2})(?:st|nd|rd|th)\b~i'], ['', '$1'], $text);
+
+        $months = ['يناير' => 'january', 'فبراير' => 'february', 'مارس' => 'march', 'ابريل' => 'april', 'مايو' => 'may', 'يونيو' => 'june', 'يونيه' => 'june',
+            'يوليو' => 'july', 'يوليه' => 'july', 'اغسطس' => 'august', 'سبتمبر' => 'september', 'اكتوبر' => 'october', 'نوفمبر' => 'november', 'ديسمبر' => 'december'];
+
+        return strtr(strtr($text, ['أ' => 'ا', 'إ' => 'ا']), $months);
+    }
+
     private function monthOf(string $name): int
     {
         foreach (['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'] as $i => $month) {

@@ -207,7 +207,8 @@ class CompoundLandController extends Controller
         $name = $land->name;
         DB::transaction(function () use ($project, $land) {
             OpenedVersion::hold($project);       // the expenses of a save of this same moment are handed over too
-            PhaseShares::removing($project, $land);
+            // deleted a moment ago by someone else: its share of the land is already handed over
+            PhaseShares::removing($project, $land->fresh() ?? abort(404));
         });
 
         return redirect()->route('projects.compound-lands.index', $project)

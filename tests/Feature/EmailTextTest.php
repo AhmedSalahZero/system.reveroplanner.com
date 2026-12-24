@@ -71,6 +71,32 @@ class EmailTextTest extends TestCase
         }
     }
 
+    /** Gmail can drop the whole <style> block. The email then arrives as plain text with a bare link, so its look is written on the elements. */
+    public function test_the_look_of_the_emails_does_not_need_the_style_block(): void
+    {
+        $user = $this->makeUser('user', $this->makeCompany());
+        foreach (['en' => 'left', 'ar' => 'right'] as $language => $side) {
+            $user->forceFill(['language' => $language])->save();
+            foreach ([new ResetPasswordNotification('token'), new VerifyEmailCodeNotification('123456')] as $mail) {
+                $page = new \DOMDocument;
+                @$page->loadHTML('<?xml encoding="utf-8"?>' . preg_replace('~<style.*?</style>~s', '', (string) $mail->toMail($user->fresh())->render()));
+                $find = new \DOMXPath($page);
+                foreach ($find->query('//h1 | //p | //a | //img') as $element) {
+                    $this->assertNotSame('', $element->getAttribute('style'), $page->saveHTML($element));
+                }
+                foreach ($find->query('//h1 | //p') as $text) {
+                    $this->assertStringContainsString("text-align:$side", $text->getAttribute('style'));
+                }
+                $this->assertGreaterThan(0, $find->query('//img[@alt="REVERO"]')->length);
+                if ($mail instanceof ResetPasswordNotification) {
+                    $button = $find->query('//td[@bgcolor]/a')->item(0);
+                    $this->assertStringContainsString('/reset-password/token', $button?->getAttribute('href') ?? '');
+                    $this->assertMatchesRegularExpression('/background:#[0-9a-f]{6}.*color:#ffffff/i', $button->getAttribute('style'));
+                }
+            }
+        }
+    }
+
     /** What the emails promise is what the server does. */
     public function test_the_minutes_in_the_emails_are_the_real_ones(): void
     {

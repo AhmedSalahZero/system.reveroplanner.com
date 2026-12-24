@@ -19,6 +19,7 @@
 import { computed, reactive, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import axios from 'axios';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { leaveNewForm } from '@/Utils/freshAfterBack';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ProjectNav from '@/Components/ProjectNav.vue';
 import SalesBars from '@/Components/SalesBars.vue';
@@ -229,7 +230,7 @@ const canSave = computed(() => !form.processing && plansOf.value.every((p) => p.
 // Saves this phase only: its other plans go along unchanged, other phases are not touched.
 function submit() {
     const i = active.value;
-    form.transform((d) => ({ phases: [phasePayload(d.phases[i])] })).put(route('projects.sales-plan.update', props.project.id));
+    form.transform((d) => ({ phases: [phasePayload(d.phases[i])] })).put(route('projects.sales-plan.update', props.project.id), leaveNewForm());
 }
 </script>
 

@@ -8,7 +8,7 @@ export const SESSION_ENDED = 'Your session has ended. What you typed is still he
 export const NO_CONNECTION = 'No connection to the server. Check your internet and try again.';
 export const SERVER_BROKE = 'Something went wrong on our side. Please try again in a moment.';
 
-export const PAGE_GONE = 'This page was removed, or you no longer have access to it.';
+export const PAGE_GONE = 'This was deleted, or you no longer have access to it.';
 export const TOO_MANY = 'Too many requests in a short time. Wait a minute, then try again.';
 
 /** the text for a refusal that has the same reason on every page, or undefined */
