@@ -164,8 +164,8 @@ class ProjectLandUseTest extends TestCase
         $otherProject = $this->project($company, ['name' => 'Other', 'setup_type' => 'compound']);
         $foreign = $this->insertRow('compound_lands', ['project_id' => $otherProject, 'name' => 'Foreign', 'land_area_sqm' => 5, 'total_land_cost' => 1, 'payment_mode' => 'cash']);
 
-        $this->actingAs($user)->put("/projects/{$id}/land-use?phase={$foreign}", ['rows' => [$this->row()]])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('project_land_uses', ['project_id' => $id, 'compound_land_id' => $mine]);
+        $this->actingAs($user)->put("/projects/{$id}/land-use?phase={$foreign}", ['rows' => [$this->row()]])->assertNotFound();
+        $this->assertDatabaseMissing('project_land_uses', ['compound_land_id' => $mine]);      // nor on the first phase of this project
         $this->assertDatabaseMissing('project_land_uses', ['compound_land_id' => $foreign]);
     }
 
