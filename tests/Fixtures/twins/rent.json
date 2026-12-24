@@ -1,0 +1,10 @@
+{
+"unit": [
+{"area": 120, "free": 10, "units": null, "per_unit": 15000, "per_sqm": null, "out": {"units": 10, "rent": 15000.0, "monthly": 150000.0}},
+{"area": 120, "free": 10, "units": 4, "per_unit": null, "per_sqm": 130, "out": {"units": 4, "rent": 15600.0, "monthly": 62400.0}},
+{"area": 63.25, "free": 6, "units": 9, "per_unit": null, "per_sqm": 437.5, "out": {"units": 6, "rent": 27671.88, "monthly": 166031.25}},
+{"area": 90, "free": 8, "units": 0, "per_unit": 9000, "per_sqm": 100, "out": {"units": 0, "rent": 9000.0, "monthly": 0.0}},
+{"area": 90, "free": 8, "units": 3, "per_unit": 9000, "per_sqm": 100, "out": {"units": 3, "rent": 9000.0, "monthly": 27000.0}},
+{"area": 75, "free": 5, "units": null, "per_unit": null, "per_sqm": null, "out": {"units": 5, "rent": 0.0, "monthly": 0.0}}
+]
+}

@@ -1,0 +1,319 @@
+{
+    "POST /companies": {
+        "city": "city = \"xxxxxxxxxxxxxxxxxxx",
+        "country": "country = \"xxxxxxxxxxxxxxxxxxx",
+        "currency": "currency = \"xxxxxxxxxxxxxxxxxxx",
+        "email": "email = \"xxxxxxxxxxxxxxxxxxx",
+        "established_year": "established_year = -5",
+        "fiscal_year_start": "fiscal_year_start = -5",
+        "legal_structure": "legal_structure = \"xxxxxxxxxxxxxxxxxxx",
+        "name": "name = \"\"",
+        "phone": "phone = -5",
+        "registration_number": "registration_number = \"xxxxxxxxxxxxxxxxxxx",
+        "status": "status = \"\"",
+        "subscription_duration_months": "subscription_duration_months = \"\"",
+        "subscription_start_date": "subscription_start_date = \"\"",
+        "tax_id": "tax_id = \"xxxxxxxxxxxxxxxxxxx",
+        "tax_type": "name = \"\"",
+        "trade_name": "trade_name = \"xxxxxxxxxxxxxxxxxxx",
+        "website": "website = \"xxxxxxxxxxxxxxxxxxx"
+    },
+    "POST /company/users": {
+        "email": "name = \"\"",
+        "name": "name = \"\"",
+        "password": "password = \"\"",
+        "role": "role = \"\""
+    },
+    "POST /projects": {
+        "corporate_tax_rate": "corporate_tax_rate = -5",
+        "currency": "currency = \"\"",
+        "duration_years": "duration_years = \"\"",
+        "name": "name = \"\"",
+        "project_types.0": "project_types.0 = \"\"",
+        "setup_type": "setup_type = \"\"",
+        "start_month": "start_month = \"\"",
+        "tax_payment_month": "tax_payment_month = \"\""
+    },
+    "POST /projects/#/buildings": {
+        "categories.0": "categories.0 = \"\"",
+        "count": "count = \"\"",
+        "name": "name = \"\"",
+        "permitted_construction_percent": "permitted_construction_percent = \"\"",
+        "plot_area_sqm": "plot_area_sqm = \"\""
+    },
+    "POST /projects/#/buildings/from-bank": {
+        "count": "count = \"\"",
+        "property_bank_id": "property_bank_id = \"\""
+    },
+    "POST /projects/#/compound-lands": {
+        "land_area_sqm": "land_area_sqm = \"\"",
+        "name": "name = \"\""
+    },
+    "POST /projects/#/compound-lands/#/buildings": {
+        "categories.0": "categories.0 = \"\"",
+        "count": "count = \"\"",
+        "name": "name = \"\"",
+        "permitted_construction_percent": "permitted_construction_percent = \"\"",
+        "plot_area_sqm": "plot_area_sqm = \"\""
+    },
+    "POST /projects/#/compound-lands/#/buildings/from-bank": {
+        "count": "count = \"\"",
+        "property_bank_id": "property_bank_id = \"\""
+    },
+    "POST /projects/#/price-cards": {
+        "floor_type_id": "floor_type_id = -5",
+        "manual_price_per_sqm": "manual_price_per_sqm = \"\"",
+        "pricing_method": "pricing_method = \"\"",
+        "project_type": "project_type = \"\"",
+        "saleable_area_sqm": "saleable_area_sqm = \"\"",
+        "selling_structure": "selling_structure = \"\"",
+        "unit_name": "unit_name = \"\""
+    },
+    "POST /projects/#/price-factors": {
+        "base_date": "base_date = \"xxxxxxxxxxxxxxxxxxx",
+        "base_price": "base_price = \"\"",
+        "name": "name = \"\"",
+        "statistica_series_id": "statistica_series_id = \"\"",
+        "tolerance_percent": "tolerance_percent = \"\"",
+        "unit": "unit = \"xxxxxxxxxxxxxxxxxxx"
+    },
+    "POST /settings/construction-activities": {
+        "name": "name = \"\""
+    },
+    "POST /settings/expense-items": {
+        "cost_center": "cost_center = \"\"",
+        "name": "name = \"\""
+    },
+    "POST /settings/floor-types": {
+        "name": "name = \"\""
+    },
+    "POST /settings/governmental-expense-types": {
+        "name": "name = \"\""
+    },
+    "POST /settings/installment-plans": {
+        "installment_rows.0.count": "installment_rows.0.count = -5",
+        "installment_rows.0.interval": "installment_rows.0.interval = \"xxxxxxxxxxxxxxxxxxx",
+        "installment_rows.0.pct": "installment_rows.0.pct = -5",
+        "installment_rows.0.start_month": "installment_rows.0.start_month = -5",
+        "name": "name = \"\"",
+        "plan_total": "signing_pct = \"\"",
+        "signing_month": "signing_month = -5",
+        "signing_pct": "signing_pct = -5"
+    },
+    "POST /settings/property-types": {
+        "category": "category = \"\"",
+        "name": "name = \"\""
+    },
+    "POST /settings/service-types": {
+        "name": "name = \"\""
+    },
+    "POST /statistica": {
+        "category": "category = \"\"",
+        "frequency": "frequency = \"\"",
+        "name": "name = \"\"",
+        "unit": "unit = \"xxxxxxxxxxxxxxxxxxx"
+    },
+    "POST /statistica/#/entries": {
+        "entry_date": "entry_date = \"\"",
+        "value": "value = \"\""
+    },
+    "PUT /companies/#": {
+        "city": "city = \"xxxxxxxxxxxxxxxxxxx",
+        "country": "country = \"xxxxxxxxxxxxxxxxxxx",
+        "currency": "currency = \"xxxxxxxxxxxxxxxxxxx",
+        "email": "email = \"xxxxxxxxxxxxxxxxxxx",
+        "established_year": "established_year = -5",
+        "fiscal_year_start": "fiscal_year_start = -5",
+        "legal_structure": "legal_structure = \"xxxxxxxxxxxxxxxxxxx",
+        "name": "name = \"\"",
+        "phone": "phone = -5",
+        "registration_number": "registration_number = \"xxxxxxxxxxxxxxxxxxx",
+        "status": "status = \"\"",
+        "subscription_duration_months": "subscription_duration_months = \"\"",
+        "subscription_start_date": "subscription_start_date = \"\"",
+        "tax_id": "tax_id = \"xxxxxxxxxxxxxxxxxxx",
+        "tax_type": "name = \"\"",
+        "trade_name": "trade_name = \"xxxxxxxxxxxxxxxxxxx",
+        "website": "website = \"xxxxxxxxxxxxxxxxxxx"
+    },
+    "PUT /projects/#/buildings/#": {
+        "building_unit": "building_unit = -5",
+        "categories.0": "categories.0 = \"\"",
+        "count": "count = \"\"",
+        "floors.0.categories.0": "floors.0.categories.0 = \"\"",
+        "floors.0.construction_percent": "floors.0.construction_percent = \"\"",
+        "floors.0.count": "floors.0.count = \"\"",
+        "floors.0.floor_type_id": "floors.0.floor_type_id = \"\"",
+        "floors.0.saleable_conversion_mode": "floors.0.saleable_conversion_mode = \"\"",
+        "floors.0.saleable_conversion_value": "floors.0.saleable_conversion_value = \"\"",
+        "floors.0.units": "floors.0.units.0.count = 9999999999999",
+        "floors.0.units.0.category": "floors.0.units.0.category = \"\"",
+        "floors.0.units.0.count": "floors.0.units.0.count = \"\"",
+        "floors.0.units.0.name": "floors.0.units.0.name = \"\"",
+        "floors.0.units.0.property_type_id": "floors.0.units.0.property_type_id = \"\"",
+        "floors.0.units.0.saleable_area_sqm": "floors.0.units.0.saleable_area_sqm = \"\"",
+        "name": "name = \"\"",
+        "permitted_construction_percent": "permitted_construction_percent = \"\"",
+        "plot_area_sqm": "plot_area_sqm = \"\"",
+        "selling_structure": "selling_structure = \"\""
+    },
+    "PUT /projects/#/compound-lands/#/buildings/#": {
+        "building_unit": "building_unit = -5",
+        "categories.0": "categories.0 = \"\"",
+        "count": "count = \"\"",
+        "floors.0.categories.0": "floors.0.categories.0 = \"\"",
+        "floors.0.construction_percent": "floors.0.construction_percent = \"\"",
+        "floors.0.count": "floors.0.count = \"\"",
+        "floors.0.floor_type_id": "floors.0.floor_type_id = \"\"",
+        "floors.0.saleable_conversion_mode": "floors.0.saleable_conversion_mode = \"\"",
+        "floors.0.saleable_conversion_value": "floors.0.saleable_conversion_value = \"\"",
+        "floors.0.units": "floors.0.units.0.count = 9999999999999",
+        "floors.0.units.0.category": "floors.0.units.0.category = \"\"",
+        "floors.0.units.0.count": "floors.0.units.0.count = \"\"",
+        "floors.0.units.0.name": "floors.0.units.0.name = \"\"",
+        "floors.0.units.0.property_type_id": "floors.0.units.0.property_type_id = \"\"",
+        "floors.0.units.0.saleable_area_sqm": "floors.0.units.0.saleable_area_sqm = \"\"",
+        "name": "name = \"\"",
+        "permitted_construction_percent": "permitted_construction_percent = \"\"",
+        "plot_area_sqm": "plot_area_sqm = \"\"",
+        "selling_structure": "selling_structure = \"\""
+    },
+    "PUT /projects/#/construction": {
+        "plans.0.adjust_weights.0.factor_id": "plans.0.adjust_weights.0.factor_id = \"\"",
+        "plans.0.adjust_weights.0.weight": "plans.0.adjust_weights.0.weight = \"\"",
+        "plans.0.allocation_base": "plans.0.allocation_base = \"\"",
+        "plans.0.balance_rows.0.days": "plans.0.balance_rows.0.days = \"\"",
+        "plans.0.balance_rows.0.percent": "plans.0.balance_rows.0.percent = \"\"",
+        "plans.0.building_id": "plans.0.building_id = \"\"",
+        "plans.0.compound_land_id": "plans.0.compound_land_id = \"\"",
+        "plans.0.construction_activity_id": "plans.0.construction_activity_id = \"\"",
+        "plans.0.contingency_percent": "plans.0.contingency_percent = \"\"",
+        "plans.0.cost_mode": "plans.0.cost_mode = \"\"",
+        "plans.0.curve": "plans.0.curve = \"\"",
+        "plans.0.down_percent": "plans.0.down_percent = \"\"",
+        "plans.0.duration_months": "plans.0.duration_months = \"\"",
+        "plans.0.inflation_percent": "plans.0.inflation_percent = \"\"",
+        "plans.0.kind": "plans.0.kind = \"xxxxxxxxxxxxxxxxxxx",
+        "plans.0.rate": "plans.0.rate = \"\"",
+        "plans.0.retention_percent": "plans.0.retention_percent = \"\"",
+        "plans.0.retention_release_months": "plans.0.retention_release_months = \"\"",
+        "plans.0.scope": "plans.0.scope = \"\"",
+        "plans.0.start_month": "plans.0.start_month = \"\""
+    },
+    "PUT /projects/#/funding": {
+        "cushion_percent": "cushion_percent = \"\"",
+        "equity_month_offset": "equity_month_offset = \"\"",
+        "loan_annual_rate": "loan_annual_rate = \"\"",
+        "loan_disbursement_month_offset": "loan_disbursement_month_offset = \"\"",
+        "loan_grace_months": "loan_grace_months = -5",
+        "loan_installment_interval": "loan_installment_interval = \"\"",
+        "loan_payment_timing": "loan_payment_timing = \"xxxxxxxxxxxxxxxxxxx",
+        "loan_percent": "loan_percent = \"\"",
+        "loan_rate_changes.0.month": "loan_rate_changes.0.month = \"\"",
+        "loan_rate_changes.0.rate": "loan_rate_changes.0.rate = \"\"",
+        "loan_schedule_type": "loan_schedule_type = \"xxxxxxxxxxxxxxxxxxx",
+        "loan_step_interval": "loan_step_interval = \"xxxxxxxxxxxxxxxxxxx",
+        "loan_step_pct": "loan_step_pct = -5",
+        "loan_term_months": "loan_term_months = \"\""
+    },
+    "PUT /projects/#/land": {
+        "land_area_sqm": "land_area_sqm = \"\""
+    },
+    "PUT /projects/#/land-cost": {
+        "lands.0.cash_month_offset": "lands.0.cash_month_offset = \"\"",
+        "lands.0.installment_plan_id": "lands.0.installment_plan_id = \"\"",
+        "lands.0.installment_start_month_offset": "lands.0.installment_start_month_offset = \"\"",
+        "lands.0.land_purchase_month_offset": "lands.0.land_purchase_month_offset = \"\"",
+        "lands.0.payment_mode": "lands.0.payment_mode = \"\"",
+        "lands.0.total_land_cost": "lands.0.total_land_cost = \"\"",
+        "shares.0.percent": "shares.0.percent = \"\"",
+        "shares.0.phase_id": "shares.0.phase_id = -5",
+        "swaps.0.building_id": "swaps.0.building_id = \"\"",
+        "swaps.0.project_type": "swaps.0.project_type = \"\"",
+        "swaps.0.saleable_area_sqm": "swaps.0.saleable_area_sqm = \"\"",
+        "swaps.0.unit_name": "swaps.0.building_id = -5",
+        "swaps.0.units": "swaps.0.units = \"\""
+    },
+    "PUT /projects/#/land-use": {
+        "rows.0.category": "rows.0.category = \"\"",
+        "rows.0.construction_percent": "rows.0.construction_percent = \"\"",
+        "rows.0.land_share_percent": "rows.0.land_share_percent = \"\"",
+        "rows.0.max_floors": "rows.0.max_floors = \"\"",
+        "rows.0.planned_bua": "rows.0.planned_bua = -5",
+        "rows.0.planned_sellable": "rows.0.planned_sellable = -5"
+    },
+    "PUT /projects/#/rent-plan": {
+        "phases.0.phase_id": "phases.0.phase_id = -5",
+        "phases.0.plan.collection": "phases.0.plan.collection = \"\"",
+        "phases.0.plan.insurance_months": "phases.0.plan.insurance_months = \"\"",
+        "phases.0.plan.lease_years": "phases.0.plan.lease_years = \"\"",
+        "phases.0.plan.leasing_period_months": "phases.0.plan.leasing_period_months = \"\"",
+        "phases.0.plan.name": "phases.0.plan.name = \"xxxxxxxxxxxxxxxxxxx",
+        "phases.0.plan.rent_duration_months": "phases.0.plan.rent_duration_months = -5",
+        "phases.0.plan.rent_increase_percent": "phases.0.plan.rent_increase_percent = \"\"",
+        "phases.0.plan.rent_start_after": "phases.0.plan.rent_start_after = \"\"",
+        "phases.0.plan.spread": "phases.0.plan.spread = \"\"",
+        "phases.0.plan.unit_rows.0.key": "phases.0.plan.unit_rows.0.key = \"\"",
+        "phases.0.plan.unit_rows.0.rent_per_unit": "phases.0.plan.unit_rows.0.rent_per_unit = -5",
+        "phases.0.plan.unit_rows.0.units_for_rent": "phases.0.plan.id = \"\""
+    },
+    "PUT /projects/#/sales-plan": {
+        "phases.0.phase_id": "phases.0.phase_id = \"\"",
+        "phases.0.plans.0.agent_base": "phases.0.plans.0.agent_base = \"\"",
+        "phases.0.plans.0.agent_pay": "phases.0.plans.0.agent_pay = \"\"",
+        "phases.0.plans.0.agent_percent": "phases.0.plans.0.agent_percent = \"\"",
+        "phases.0.plans.0.building_ids.0": "phases.0.plans.0.building_ids.0 = \"\"",
+        "phases.0.plans.0.installment_plan_id": "phases.0.plans.0.installment_plan_id = -5",
+        "phases.0.plans.0.launch_mode": "phases.0.plans.0.launch_mode = \"\"",
+        "phases.0.plans.0.launch_progress_percent": "phases.0.plans.0.launch_progress_percent = -5",
+        "phases.0.plans.0.launch_wait_months": "phases.0.plans.0.launch_wait_months = -5",
+        "phases.0.plans.0.name": "phases.0.plans.0.name = \"\"",
+        "phases.0.plans.0.phase_start_month": "phases.0.plans.0.phase_start_month = \"\"",
+        "phases.0.plans.0.price_rise_every_months": "phases.0.plans.0.price_rise_every_months = \"\"",
+        "phases.0.plans.0.price_rise_percent": "phases.0.plans.0.price_rise_percent = \"\"",
+        "phases.0.plans.0.pricing_mode": "phases.0.plans.0.pricing_mode = \"\"",
+        "phases.0.plans.0.property_rows.0.building_id": "phases.0.plans.0.property_rows.0.building_id = \"\"",
+        "phases.0.plans.0.property_rows.0.price_per_sqm": "phases.0.plans.0.property_rows.0.price_per_sqm = -5",
+        "phases.0.plans.0.property_rows.0.sale_percent": "phases.0.plans.0.property_rows.0.sale_percent = -5",
+        "phases.0.plans.0.sales_period_months": "phases.0.plans.0.sales_period_months = \"\"",
+        "phases.0.plans.0.sales_start_after": "phases.0.plans.0.sales_start_after = \"\"",
+        "phases.0.plans.0.sell_through_percent": "phases.0.plans.0.sell_through_percent = \"\"",
+        "phases.0.plans.0.spread": "phases.0.plans.0.spread = \"\"",
+        "phases.0.plans.0.unit_rows.0.key": "phases.0.plans.0.unit_rows.0.key = \"\"",
+        "phases.0.plans.0.unit_rows.0.units_for_sale": "phases.0.plans.0.unit_rows.0.units_for_sale = -5"
+    },
+    "PUT /projects/#/setup-expenses": {
+        "expenses.0.amount": "expenses.0.amount = \"\"",
+        "expenses.0.cash_month_offset": "expenses.0.cash_month_offset = \"\"",
+        "expenses.0.governmental_expense_type_id": "expenses.0.governmental_expense_type_id = -5",
+        "expenses.0.installment_plan_id": "expenses.0.installment_plan_id = \"\"",
+        "expenses.0.installment_start_month_offset": "expenses.0.installment_start_month_offset = \"\"",
+        "expenses.0.month_offset": "expenses.0.month_offset = \"\"",
+        "expenses.0.name": "expenses.0.name = \"\"",
+        "expenses.0.payment_mode": "expenses.0.payment_mode = \"\"",
+        "expenses.0.phase_shares": "expenses.0.phase_shares.0.id = -5",
+        "expenses.0.phase_shares.0.id": "expenses.0.phase_shares.0.id = \"\"",
+        "expenses.0.phase_shares.0.share": "expenses.0.phase_shares.0.share = \"\""
+    },
+    "PUT /projects/#/soft-costs": {
+        "plans.0.allocation_base": "plans.0.allocation_base = \"\"",
+        "plans.0.amount": "plans.0.amount = \"\"",
+        "plans.0.amount_type": "plans.0.amount_type = \"\"",
+        "plans.0.applies_to": "plans.0.applies_to = \"xxxxxxxxxxxxxxxxxxx",
+        "plans.0.building_id": "plans.0.building_id = \"\"",
+        "plans.0.category": "plans.0.category = \"\"",
+        "plans.0.compound_land_id": "plans.0.compound_land_id = \"\"",
+        "plans.0.duration_months": "plans.0.duration_months = \"\"",
+        "plans.0.expense_item_id": "plans.0.expense_item_id = \"\"",
+        "plans.0.payment_mode": "plans.0.payment_mode = \"\"",
+        "plans.0.scope": "plans.0.scope = \"\"",
+        "plans.0.start_month": "plans.0.start_month = \"\""
+    },
+    "PUT /projects/#/valuation": {
+        "cap_rate": "cap_rate = \"\"",
+        "cost_of_equity": "cost_of_equity = \"\""
+    },
+    "PUT /quick-studies/#": {
+        "inputs": "inputs.uses.res.plan_id = \"\""
+    }
+}

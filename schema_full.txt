@@ -1,0 +1,560 @@
+
+=== building_types ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== cache ===
+  key  |  varchar(255)  |  NOT NULL
+  value  |  mediumtext  |  NOT NULL
+  expiration  |  int  |  NOT NULL
+
+=== cache_locks ===
+  key  |  varchar(255)  |  NOT NULL
+  owner  |  varchar(255)  |  NOT NULL
+  expiration  |  int  |  NOT NULL
+
+=== cities ===
+  id  |  bigint unsigned  |  NOT NULL
+  state_id  |  bigint unsigned  |  NOT NULL
+  name_ar  |  varchar(255)  |  NOT NULL
+  name_en  |  varchar(255)  |  NOT NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== companies ===
+  id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  trade_name  |  varchar(255)  |  NULL
+  legal_structure  |  varchar(255)  |  NULL
+  established_year  |  smallint unsigned  |  NULL
+  tax_type  |  enum('corporate_income_tax','zakat')  |  NULL
+  currency  |  varchar(10)  |  NULL
+  fiscal_year_start  |  enum('01','02','03','04','05','06','07','08','09','10','11','12')  |  NULL
+  registration_number  |  varchar(255)  |  NULL
+  tax_id  |  varchar(255)  |  NULL
+  subscription_start_date  |  date  |  NULL
+  subscription_duration_months  |  smallint unsigned  |  NULL
+  subscription_end_date  |  date  |  NULL
+  country  |  varchar(255)  |  NULL
+  city  |  varchar(255)  |  NULL
+  address  |  varchar(500)  |  NULL
+  phone  |  varchar(255)  |  NULL
+  email  |  varchar(255)  |  NULL
+  website  |  varchar(255)  |  NULL
+  notes  |  text  |  NULL
+  status  |  enum('active','suspended')  |  NOT NULL DEFAULT 'active'
+  created_by  |  bigint unsigned  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== compound_building_floors ===
+  id  |  bigint unsigned  |  NOT NULL
+  compound_building_id  |  bigint unsigned  |  NOT NULL
+  floor_type_id  |  bigint unsigned  |  NULL
+  count  |  int unsigned  |  NOT NULL
+  construction_percent  |  decimal(5,2)  |  NOT NULL
+  saleable_conversion_mode  |  enum('markup','divide')  |  NOT NULL DEFAULT 'divide'
+  saleable_conversion_value  |  decimal(6,2)  |  NOT NULL
+  project_type  |  enum('residential','commercial','administrative','medical')  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== compound_building_units ===
+  id  |  bigint unsigned  |  NOT NULL
+  compound_building_floor_id  |  bigint unsigned  |  NULL
+  compound_building_id  |  bigint unsigned  |  NULL
+  project_type  |  varchar(255)  |  NULL
+  name  |  varchar(255)  |  NOT NULL
+  count  |  int unsigned  |  NOT NULL
+  unique_count  |  int unsigned  |  NOT NULL DEFAULT '0'
+  uniqueness_price_percent  |  decimal(6,2)  |  NULL
+  saleable_area_sqm  |  decimal(10,2)  |  NOT NULL
+  garden_sqm  |  decimal(10,2)  |  NULL
+  parking_sqm  |  decimal(10,2)  |  NULL
+  storage_sqm  |  decimal(10,2)  |  NULL
+  other_sqm  |  decimal(10,2)  |  NULL
+  other_label  |  varchar(255)  |  NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== compound_buildings ===
+  id  |  bigint unsigned  |  NOT NULL
+  compound_land_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  plot_area_sqm  |  decimal(12,2)  |  NOT NULL
+  count  |  int unsigned  |  NOT NULL DEFAULT '1'
+  building_type_id  |  bigint unsigned  |  NULL
+  permitted_construction_percent  |  decimal(5,2)  |  NOT NULL
+  selling_structure  |  enum('per_floor','whole_building')  |  NOT NULL DEFAULT 'per_floor'
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== compound_land_expenses ===
+  id  |  bigint unsigned  |  NOT NULL
+  compound_land_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  governmental_expense_type_id  |  bigint unsigned  |  NULL
+  month_offset  |  int unsigned  |  NOT NULL
+  basis_percent  |  decimal(6,2)  |  NULL
+  amount  |  decimal(15,2)  |  NOT NULL
+  payment_mode  |  enum('cash','installments','customized')  |  NOT NULL
+  cash_month_offset  |  int unsigned  |  NULL
+  installment_plan_id  |  bigint unsigned  |  NULL
+  installment_start_month_offset  |  int unsigned  |  NULL
+  customized_rows  |  json  |  NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== compound_lands ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  land_area_sqm  |  decimal(12,2)  |  NOT NULL
+  total_land_cost  |  decimal(15,2)  |  NOT NULL
+  land_purchase_month_offset  |  int unsigned  |  NOT NULL DEFAULT '0'
+  payment_mode  |  enum('cash','installments','loan','customized')  |  NOT NULL
+  cash_month_offset  |  int unsigned  |  NULL
+  installment_plan_id  |  bigint unsigned  |  NULL
+  installment_start_month_offset  |  int unsigned  |  NULL
+  loan_down_payment_percent  |  decimal(6,2)  |  NULL
+  loan_amount  |  decimal(15,2)  |  NULL
+  loan_annual_rate  |  decimal(6,3)  |  NULL
+  loan_term_months  |  int unsigned  |  NULL
+  loan_installment_interval  |  enum('monthly','quarterly','semi_annual')  |  NULL
+  loan_disbursement_month_offset  |  int unsigned  |  NULL
+  customized_rows  |  json  |  NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== construction_land_scape_plans ===
+  id  |  bigint unsigned  |  NOT NULL
+  user_id  |  int  |  NOT NULL
+  project_land_id  |  int  |  NOT NULL
+  type  |  enum('construction_plan','land_scape_plan')  |  NOT NULL
+  builtup_area  |  varchar(255)  |  NULL DEFAULT '0'
+  start_date  |  date  |  NULL
+  cost_per_unit  |  varchar(255)  |  NULL DEFAULT '0'
+  annual_progression_rate  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  contingency_rate  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  down_payment  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  balance_rate_one  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  balance_one_due_in  |  int  |  NULL DEFAULT '0'
+  balance_rate_two  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  balance_two_due_in  |  int  |  NULL DEFAULT '0'
+  deleted_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== countries ===
+  id  |  bigint unsigned  |  NOT NULL
+  name_en  |  varchar(100)  |  NOT NULL
+  name_ar  |  varchar(255)  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== email_verification_codes ===
+  id  |  bigint unsigned  |  NOT NULL
+  user_id  |  bigint unsigned  |  NOT NULL
+  code_hash  |  varchar(255)  |  NOT NULL
+  attempts  |  tinyint unsigned  |  NOT NULL DEFAULT '0'
+  expires_at  |  timestamp  |  NOT NULL
+  verified_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== expense_items ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  cost_center  |  enum('cost_of_service','other_opex','marketing_expenses','sales_expenses','general_expense')  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  is_employee_expense  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== expenses_plans ===
+  id  |  bigint unsigned  |  NOT NULL
+  user_id  |  int  |  NOT NULL
+  project_land_id  |  int  |  NOT NULL
+  marketing_campain  |  varchar(255)  |  NULL DEFAULT '0'
+  monthly_marketing_expensese  |  varchar(255)  |  NULL DEFAULT '0'
+  sales_commission_rate  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  sales_commission_payment_interval  |  enum('monthly','quarterly','semi-annually','annually')  |  NULL DEFAULT 'monthly'
+  monthly_general_expenses  |  varchar(255)  |  NULL DEFAULT '0'
+  expenses_annual_progression  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  deleted_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== failed_jobs ===
+  id  |  bigint unsigned  |  NOT NULL
+  uuid  |  varchar(255)  |  NOT NULL
+  connection  |  text  |  NOT NULL
+  queue  |  text  |  NOT NULL
+  payload  |  longtext  |  NOT NULL
+  exception  |  longtext  |  NOT NULL
+  failed_at  |  timestamp  |  NOT NULL DEFAULT 'CURRENT_TIMESTAMP'
+
+=== fixed_assets ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  is_employee_asset  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  status  |  enum('active','inactive')  |  NOT NULL DEFAULT 'active'
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== floor_types ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== governmental_expense_types ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== installment_collection_plans ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  description  |  text  |  NULL
+  signing_pct  |  decimal(6,2)  |  NULL DEFAULT '0.00'
+  signing_month  |  int unsigned  |  NULL DEFAULT '0'
+  reservation_pct  |  decimal(6,2)  |  NULL DEFAULT '0.00'
+  reservation_month  |  int unsigned  |  NULL DEFAULT '0'
+  installment_rows  |  json  |  NULL
+  has_annual  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  annual_pct  |  decimal(6,2)  |  NULL
+  annual_start_month  |  int unsigned  |  NULL
+  annual_count  |  int unsigned  |  NULL
+  has_delivery  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  delivery_pct  |  decimal(6,2)  |  NULL
+  delivery_start_month  |  int unsigned  |  NULL
+  delivery_count  |  int unsigned  |  NULL
+  delivery_interval  |  enum('monthly','quarterly','semi_annually')  |  NULL DEFAULT 'monthly'
+  has_maintenance  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  maintenance_pct  |  decimal(6,2)  |  NULL
+  maintenance_start_month  |  int unsigned  |  NULL
+  maintenance_count  |  int unsigned  |  NULL
+  maintenance_interval  |  enum('monthly','quarterly','semi_annually')  |  NULL DEFAULT 'monthly'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== job_batches ===
+  id  |  varchar(255)  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  total_jobs  |  int  |  NOT NULL
+  pending_jobs  |  int  |  NOT NULL
+  failed_jobs  |  int  |  NOT NULL
+  failed_job_ids  |  longtext  |  NOT NULL
+  options  |  mediumtext  |  NULL
+  cancelled_at  |  int  |  NULL
+  created_at  |  int  |  NOT NULL
+  finished_at  |  int  |  NULL
+
+=== jobs ===
+  id  |  bigint unsigned  |  NOT NULL
+  queue  |  varchar(255)  |  NOT NULL
+  payload  |  longtext  |  NOT NULL
+  attempts  |  tinyint unsigned  |  NOT NULL
+  reserved_at  |  int unsigned  |  NULL
+  available_at  |  int unsigned  |  NOT NULL
+  created_at  |  int unsigned  |  NOT NULL
+
+=== manpower_departments ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  cost_center  |  enum('cost_of_service','other_opex','marketing_expenses','sales_expenses','general_expense')  |  NULL
+  name  |  varchar(255)  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== manpower_titles ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  manpower_department_id  |  bigint unsigned  |  NOT NULL
+  cost_center  |  enum('cost_of_service','other_opex','marketing_expenses','sales_expenses','general_expense')  |  NULL
+  name  |  varchar(255)  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== migrations ===
+  id  |  int unsigned  |  NOT NULL
+  migration  |  varchar(255)  |  NOT NULL
+  batch  |  int  |  NOT NULL
+
+=== notifications ===
+  id  |  char(36)  |  NOT NULL
+  notifiable_type  |  varchar(255)  |  NOT NULL
+  notifiable_id  |  bigint unsigned  |  NOT NULL
+  type  |  varchar(255)  |  NOT NULL
+  data  |  json  |  NOT NULL
+  read_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== password_reset_tokens ===
+  email  |  varchar(255)  |  NOT NULL
+  token  |  varchar(255)  |  NOT NULL
+  created_at  |  timestamp  |  NULL
+
+=== password_resets ===
+  email  |  varchar(255)  |  NOT NULL
+  token  |  varchar(255)  |  NOT NULL
+  created_at  |  timestamp  |  NULL
+
+=== price_cards ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_id  |  bigint unsigned  |  NOT NULL
+  unit_name  |  varchar(255)  |  NOT NULL
+  floor_type_id  |  bigint unsigned  |  NULL
+  project_type  |  varchar(255)  |  NOT NULL
+  saleable_area_sqm  |  decimal(10,2)  |  NOT NULL
+  selling_structure  |  enum('per_floor','whole_building')  |  NOT NULL
+  pricing_method  |  enum('cost_plus','margin_on_price','direct')  |  NOT NULL
+  construction_cost_per_sqm  |  decimal(12,2)  |  NULL
+  marketing_percent  |  decimal(6,2)  |  NULL
+  sales_percent  |  decimal(6,2)  |  NULL
+  admin_percent  |  decimal(6,2)  |  NULL
+  markup_percent  |  decimal(6,2)  |  NULL
+  margin_percent  |  decimal(6,2)  |  NULL
+  tax_adjust_margin  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  manual_price_per_sqm  |  decimal(12,2)  |  NULL
+  unique_rate_percent  |  decimal(6,2)  |  NULL
+  garden_percent  |  decimal(6,2)  |  NULL
+  parking_percent  |  decimal(6,2)  |  NULL
+  storage_percent  |  decimal(6,2)  |  NULL
+  other_percent  |  decimal(6,2)  |  NULL
+  market_price_per_sqm  |  decimal(12,2)  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_building_floors ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_building_id  |  bigint unsigned  |  NOT NULL
+  floor_type_id  |  bigint unsigned  |  NULL
+  count  |  int unsigned  |  NOT NULL
+  construction_percent  |  decimal(5,2)  |  NOT NULL
+  saleable_conversion_mode  |  enum('markup','divide')  |  NOT NULL DEFAULT 'divide'
+  saleable_conversion_value  |  decimal(6,2)  |  NOT NULL
+  project_type  |  enum('residential','commercial','administrative','medical')  |  NOT NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_building_units ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_building_floor_id  |  bigint unsigned  |  NULL
+  project_building_id  |  bigint unsigned  |  NULL
+  project_type  |  varchar(255)  |  NULL
+  name  |  varchar(255)  |  NOT NULL
+  count  |  int unsigned  |  NOT NULL
+  unique_count  |  int unsigned  |  NOT NULL DEFAULT '0'
+  uniqueness_price_percent  |  decimal(6,2)  |  NULL
+  saleable_area_sqm  |  decimal(10,2)  |  NOT NULL
+  garden_sqm  |  decimal(10,2)  |  NULL
+  parking_sqm  |  decimal(10,2)  |  NULL
+  storage_sqm  |  decimal(10,2)  |  NULL
+  other_sqm  |  decimal(10,2)  |  NULL
+  other_label  |  varchar(255)  |  NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_buildings ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL DEFAULT 'Main Building'
+  plot_area_sqm  |  decimal(12,2)  |  NULL
+  count  |  int unsigned  |  NOT NULL DEFAULT '1'
+  building_type_id  |  bigint unsigned  |  NULL
+  permitted_construction_percent  |  decimal(5,2)  |  NOT NULL
+  selling_structure  |  enum('per_floor','whole_building')  |  NOT NULL DEFAULT 'per_floor'
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_land_expenses ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_land_id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  governmental_expense_type_id  |  bigint unsigned  |  NULL
+  month_offset  |  int unsigned  |  NOT NULL
+  basis_percent  |  decimal(6,2)  |  NULL
+  amount  |  decimal(15,2)  |  NOT NULL
+  payment_mode  |  enum('cash','installments','customized')  |  NOT NULL
+  cash_month_offset  |  int unsigned  |  NULL
+  installment_plan_id  |  bigint unsigned  |  NULL
+  installment_start_month_offset  |  int unsigned  |  NULL
+  customized_rows  |  json  |  NULL
+  sort_order  |  int unsigned  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_lands ===
+  id  |  bigint unsigned  |  NOT NULL
+  project_id  |  bigint unsigned  |  NOT NULL
+  land_purchase_month_offset  |  int unsigned  |  NOT NULL DEFAULT '0'
+  land_area_sqm  |  decimal(12,2)  |  NOT NULL
+  total_land_cost  |  decimal(15,2)  |  NOT NULL
+  loan_down_payment_percent  |  decimal(6,2)  |  NULL
+  payment_mode  |  enum('cash','installments','loan','customized')  |  NOT NULL
+  cash_month_offset  |  int unsigned  |  NULL
+  installment_plan_id  |  bigint unsigned  |  NULL
+  installment_start_month_offset  |  int unsigned  |  NULL
+  loan_amount  |  decimal(15,2)  |  NULL
+  loan_annual_rate  |  decimal(6,3)  |  NULL
+  loan_term_months  |  int unsigned  |  NULL
+  loan_installment_interval  |  enum('monthly','quarterly','semi_annual')  |  NOT NULL DEFAULT 'monthly'
+  loan_disbursement_month_offset  |  int unsigned  |  NULL
+  customized_rows  |  json  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_saleable_areas ===
+  id  |  bigint unsigned  |  NOT NULL
+  user_id  |  int  |  NOT NULL
+  project_land_id  |  int  |  NOT NULL
+  type  |  enum('residential','commercial','administrative','medical')  |  NOT NULL
+  selling_price  |  varchar(255)  |  NULL DEFAULT '0'
+  annual_progression_rate  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  down_payment  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  annual_collection_rate  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  annual_collection_count  |  int  |  NULL DEFAULT '0'
+  installment_collection_rate  |  decimal(10,2)  |  NULL DEFAULT '0.00'
+  installment_collection_count  |  int  |  NULL DEFAULT '0'
+  installment_collection_interval  |  enum('monthly','quarterly','semi-annually','annually')  |  NULL DEFAULT 'monthly'
+  deleted_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== project_saleable_areas_annual_rates ===
+  id  |  bigint unsigned  |  NOT NULL
+  foreign_id  |  int  |  NOT NULL
+  type  |  enum('residential','commercial','administrative','medical','construction_plan','land_scape_plan')  |  NOT NULL
+  year  |  int  |  NOT NULL
+  rate  |  decimal(10,2)  |  NOT NULL DEFAULT '0.00'
+  deleted_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== projects ===
+  id  |  bigint unsigned  |  NOT NULL
+  company_id  |  bigint unsigned  |  NOT NULL
+  created_by  |  bigint unsigned  |  NULL
+  parent_project_id  |  bigint unsigned  |  NULL
+  name  |  varchar(255)  |  NOT NULL
+  currency  |  enum('EGP','USD','EUR','SAR','AED','QAR')  |  NOT NULL
+  country_id  |  bigint unsigned  |  NULL
+  state_id  |  bigint unsigned  |  NULL
+  city_id  |  bigint unsigned  |  NULL
+  location  |  varchar(255)  |  NULL
+  project_types  |  json  |  NOT NULL
+  setup_type  |  enum('single_building','multi_building','compound','complex')  |  NOT NULL
+  start_month  |  date  |  NOT NULL
+  duration_months  |  int unsigned  |  NOT NULL
+  corporate_tax_rate  |  decimal(6,2)  |  NULL
+  salary_tax_rate  |  decimal(6,2)  |  NULL
+  social_insurance_rate  |  decimal(6,2)  |  NULL
+  status  |  enum('draft','in_progress','completed')  |  NOT NULL DEFAULT 'draft'
+  is_active  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+  deleted_at  |  timestamp  |  NULL
+
+=== sensitivity ===
+  id  |  bigint unsigned  |  NOT NULL
+  user_id  |  int  |  NULL
+  project_land_id  |  int  |  NULL
+  residential  |  decimal(10,2)  |  NULL
+  commercial  |  decimal(10,2)  |  NULL
+  administrative  |  decimal(10,2)  |  NULL
+  medical  |  decimal(10,2)  |  NULL
+  construction_plan  |  decimal(10,2)  |  NULL
+  land_scape_plan  |  decimal(10,2)  |  NULL
+  deleted_at  |  timestamp  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== sessions ===
+  id  |  varchar(255)  |  NOT NULL
+  user_id  |  bigint unsigned  |  NULL
+  ip_address  |  varchar(45)  |  NULL
+  user_agent  |  text  |  NULL
+  payload  |  longtext  |  NOT NULL
+  last_activity  |  int  |  NOT NULL
+
+=== sharing_links ===
+  id  |  bigint unsigned  |  NOT NULL
+  user_id  |  int  |  NULL
+  project_land_id  |  int  |  NULL
+  name  |  varchar(255)  |  NULL
+  link_code  |  varchar(255)  |  NULL
+  closed  |  tinyint(1)  |  NOT NULL DEFAULT '0'
+  open  |  tinyint  |  NOT NULL DEFAULT '0'
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== sharing_links_visitors ===
+  id  |  bigint unsigned  |  NOT NULL
+  ip  |  varchar(255)  |  NULL
+  link_code  |  varchar(255)  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== states ===
+  id  |  bigint unsigned  |  NOT NULL
+  country_id  |  bigint unsigned  |  NOT NULL
+  name_ar  |  varchar(255)  |  NOT NULL
+  name_en  |  varchar(255)  |  NOT NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL
+
+=== users ===
+  id  |  bigint unsigned  |  NOT NULL
+  name  |  varchar(255)  |  NOT NULL
+  email  |  varchar(255)  |  NOT NULL
+  email_verified_at  |  timestamp  |  NULL
+  password  |  varchar(255)  |  NOT NULL
+  remember_token  |  varchar(100)  |  NULL
+  role  |  enum('super_admin','company_admin','user')  |  NOT NULL DEFAULT 'user'
+  company_id  |  bigint unsigned  |  NULL
+  created_by  |  bigint unsigned  |  NULL
+  language  |  enum('en','ar')  |  NOT NULL DEFAULT 'en'
+  theme  |  enum('navy','dark')  |  NOT NULL DEFAULT 'navy'
+  is_active  |  tinyint(1)  |  NOT NULL DEFAULT '1'
+  phone  |  varchar(255)  |  NULL
+  job_title  |  varchar(255)  |  NULL
+  admin_user_limit  |  int unsigned  |  NULL
+  created_at  |  timestamp  |  NULL
+  updated_at  |  timestamp  |  NULL

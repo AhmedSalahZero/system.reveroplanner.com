@@ -1,0 +1,2278 @@
+/* Inter for English, Cairo for Arabic. Served by REVERO itself: when they came from another website, a network
+   that blocks it left the page empty. */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/500.css';
+@import '@fontsource/cairo/600.css';
+@import '@fontsource/cairo/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════════
+   MAGIC REVEROPLANNER — app.css
+   ─────────────────────────────────────────────────────────────────
+   Global design system: theme tokens (light "navy" + dark), the
+   Number Color Rule, hand-authored grid classes, and every shared
+   component class (cards, buttons, badges, forms, nav, modals,
+   toasts, auth screens) used across the app. Imported once via
+   Vite; nothing here is scoped to a single page — page-specific
+   layout (not styling) lives in that page's own <style scoped>.
+   ─────────────────────────────────────────────────────────────────
+   Concept     : Recolored (this pass) from "Blueprint" (terracotta +
+                 cyan) to align with the vero-property / CashVero
+                 design language you already have in production:
+                 Navy-Blue primary in light mode, Teal primary in
+                 dark mode, Gold as the secondary accent, and
+                 CashVero's cooler light-mode surface layering.
+   Theme       : Light-first ("navy" = default paper theme),
+                 Dark via [data-theme="dark"]
+   Base        : Unified dark navy header/nav in both themes (same
+                 pattern CashVero uses), light paper background for
+                 the default theme
+   Accents     : Navy-Blue #0C447C (light) / Teal #1490A8 (dark) —
+                 brand primary · Gold #BA7517 — secondary accent
+   ─────────────────────────────────────────────────────────────────
+   NUMBER COLOR RULE (mandatory across all modules & pages — this is
+   a financial feasibility app, every number shown must use one of
+   these five, chosen by MEANING, never by decoration. Corrected:
+   this is a planning tool, not a collections tool — there is no
+   "pending invoice" or "overdue payment" concept anywhere in it, so
+   amber/red are NOT status-of-payment colors)
+     --mrp-num          standard/neutral monetary amounts
+     --mrp-num-blue     KPI headlines, ratios, IRR, dashboard figures
+     --mrp-num-green    favorable/positive — surplus, Best-case scenario
+     --mrp-num-amber    assumption-driven/projected figures, Worst-case
+                        scenario column in Sensitivity analysis
+     --mrp-num-red      negative cash flow, funding shortfall, deficit
+   Apply via: .mrp-num / .mrp-num-blue / .mrp-num-green /
+              .mrp-num-amber / .mrp-num-red
+   ─────────────────────────────────────────────────────────────────
+   Prefix      : --mrp-   (Magic ReveroPlanner specific — distinct
+                 from --fv- (Property), --cv- (Cattle), --cvr-
+                 (CashVero), so styles never collide if ever mixed)
+   Bilingual   : Arabic (RTL) + English (LTR)
+   Stack       : Laravel 12 · Vue 3 · Inertia.js · Tailwind CSS
+   ─────────────────────────────────────────────────────────────────
+   Cleanup (this pass): removed ~500 lines of dead CSS carried over
+   from InPractice (the unrelated app this project was scaffolded
+   from) that Phase 0's feature removal missed — Hero/Hub/Case cards
+   (learning-hub dashboard), Forum Post card, Document card,
+   Freelance Profile card, CV/Job Match card, the CV/freelance
+   Consent Gate, the Survey card, and the "difficulty"/"hub" badge
+   variants (which referenced --mrp-hub-* / --mrp-diff-* tokens that
+   were never even defined anywhere — dead on top of dead). None of
+   it was referenced by any current .vue file — verified before
+   removal. Sections renumbered sequentially after the cut.
+══════════════════════════════════════════════════════════════════ */
+
+/* ============================================================
+   1. CSS CUSTOM PROPERTIES — THEME A: BLUEPRINT PAPER (light)
+   Default theme — applied when data-theme="navy" or no theme set
+   ============================================================ */
+:root,
+[data-theme="navy"] {
+    /* TABLE HEIGHT RULE: a table shows up to this many rows before it scrolls,
+       so the user reads the numbers in comfort and the page scrolls, not the table. */
+    --mrp-table-rows:     50;
+    --mrp-table-row-h:    2.75rem;
+    --mrp-table-head-h:   3.5rem;
+    --mrp-table-max-h:    calc(var(--mrp-table-rows) * var(--mrp-table-row-h) + var(--mrp-table-head-h));
+
+
+    /* Background layers — cooler, higher-contrast light surface
+       (brought in line with CashVero's light-mode construction) */
+    --mrp-bg:            #F3F5F9;
+    --mrp-surface:       #FFFFFF;
+    --mrp-surface-alt:   #F7F9FC;
+    --mrp-surface-hover: #EEF3FC;
+
+    /* Brand Primary — richer, more saturated Navy-Blue (deepened from
+       the original flatter #0C447C so it reads as premium/institutional
+       rather than muted — used for buttons, links, focus rings) */
+    --mrp-primary:       #2158D6;
+    --mrp-primary-light: #4F7EE8;
+    --mrp-primary-dark:  #1A49B8;
+    --mrp-primary-soft:  #E8EEFC;
+
+    /* Chrome — sidebar + header + table-header bars all share this
+       ONE navy, and it is IDENTICAL in light and dark mode (see THEME
+       B below) — a fixed dark "shell" around the content, same
+       pattern CashVero uses. This is deliberately richer/more colorful
+       than the old near-black #0C1829 so it reads as navy, not charcoal,
+       and so table headers (which reuse this token) are actually
+       legible against dark-mode cards. */
+    --mrp-header-bg:     #1D54D8;
+    --mrp-header-text:   #FFFFFF;
+    --mrp-header-accent: #FFC94D;
+    --mrp-header-border: #3B72EA;
+
+    /* Data / KPI accent — same Navy-Blue as primary (vero-property
+       doesn't split brand and data color, so neither do we now) */
+    --mrp-blue:          #2158D6;
+    --mrp-blue-light:    #4F7EE8;
+    --mrp-blue-dark:     #1A49B8;
+    --mrp-blue-soft:     #E8EEFC;
+
+    /* Secondary Accent — Gold (badges, secondary CTAs) */
+    --mrp-gold:          #BA7517;
+    --mrp-gold-light:    #D99A3F;
+    --mrp-gold-hover:    #9A6012;
+    --mrp-gold-soft:     #FBF1E0;
+
+    /* Semantic */
+    --mrp-success:       #0F9D5C;
+    --mrp-success-soft:  #E1F5EE;
+    --mrp-danger:        #D9382C;
+    --mrp-danger-soft:   #FAE7E5;
+    --mrp-warning:       #D68910;
+    --mrp-warning-soft:  #FBEEDA;
+    --mrp-info:          #1487C4;
+    --mrp-info-soft:     #E5F4FC;
+
+    /* Text — higher-contrast near-navy-black (CashVero's light text
+       reads noticeably more "professional app" than a lighter navy) */
+    --mrp-text-primary:   #101B2E;
+    --mrp-text-secondary: #556178;
+    --mrp-text-muted:     #7A8599;
+    --mrp-text-inverse:   #FFFFFF;
+    --mrp-text-on-primary:#FFFFFF;
+
+    /* Borders */
+    --mrp-border:         #E3E8F0;
+    --mrp-border-light:   #EDF1F7;
+    --mrp-border-input:   #CED6E2;
+    --mrp-border-focus:   #2158D6;
+
+    /* Nav — same value as --mrp-header-bg on purpose (unified chrome).
+       Active tab is amber, matching the reference app's gold-highlighted
+       active row and the "Viewing: [Company]" banner below. */
+    --mrp-nav-bg:         #1D54D8;
+    --mrp-nav-icon:       #C3D7FF;
+    --mrp-nav-icon-active:#FFC94D;
+    --mrp-nav-label:      #E1EBFF;
+    --mrp-nav-label-active:#FFC94D;
+    --mrp-nav-active-bg:  rgba(255, 201, 77, 0.24);
+
+    /* "Viewing: [Company] — Exit" banner — amber, not primary-blue */
+    --mrp-banner-bg:      #FFF6E5;
+    --mrp-banner-text:    #8A5A0F;
+    --mrp-banner-border:  #F0DBAE;
+
+    /* Progress / Reading bar */
+    --mrp-bar-bg:         #E3E8F0;
+    --mrp-bar-fill:       #2158D6;
+
+    /* Badge */
+    --mrp-badge-bg:       #E8EEFC;
+    --mrp-badge-text:     #1A49B8;
+
+    /* Data-table header — deliberately the vivid primary blue, NOT
+       --mrp-header-bg (the navy sidebar/top-bar shell). Keeping these
+       two separate is the point: it gives tables their own visual
+       identity and stops them blending into the navigation chrome,
+       which was the actual complaint with the old Loan Calculator
+       table (it reused --mrp-header-bg directly). */
+    --mrp-table-head-bg:     #DEE6F9;
+    --mrp-table-head-text:   #1A47B0;
+    --mrp-table-head-border: #2158D6;
+
+    /* ── Number Color Rule (mandatory — see header note) ────────── */
+    --mrp-num:            #101B2E;
+    --mrp-num-blue:       #1A47B0;
+    --mrp-num-green:      #0C7F4A;
+    --mrp-num-amber:      #A8690B;
+    --mrp-num-red:        #B32C21;
+
+    /* Shadows */
+    --shadow-card:   0 1px 8px rgba(15, 34, 51, 0.08);
+    --shadow-button: 0 4px 14px rgba(33, 88, 214, 0.28);
+    --shadow-float:  0 8px 30px rgba(15, 34, 51, 0.12);
+    --shadow-header: 0 2px 12px rgba(15, 34, 51, 0.15);
+
+    /* Card / KPI accent colours (coloured top borders — Sokkar Mekka palette) */
+    --mrp-accent-1: #2158D6;   /* blue   */
+    --mrp-accent-2: #0E9F8A;   /* teal   */
+    --mrp-accent-3: #E08A00;   /* amber  */
+    --mrp-accent-4: #8B5CF6;   /* violet */
+    --mrp-accent-5: #168A4A;   /* green  */
+    --mrp-accent-6: #D6407A;   /* pink   */
+}
+
+/* ============================================================
+   2. CSS CUSTOM PROPERTIES — THEME B: DARK
+   Applied when data-theme="dark"
+   ============================================================ */
+[data-theme="dark"] {
+
+    /* Background layers — deep navy (CashVero's dark "vault" tone) */
+    --mrp-bg:            #0A1930;
+    --mrp-surface:       #102A4C;
+    --mrp-surface-alt:   #143355;
+    --mrp-surface-hover: #163C63;
+
+    /* Brand Primary — vivid royal-blue Navy (replaces the old flat
+       Teal — richer/more colorful per your request, and bright enough
+       to stay visible against the very dark page background instead
+       of sinking into it) */
+    --mrp-primary:       #3568DE;
+    --mrp-primary-light: #5F8AEE;
+    --mrp-primary-dark:  #1E45A8;
+    --mrp-primary-soft:  #17264A;
+
+    /* Chrome — sidebar + header + table-header bars. Deliberately the
+       SAME value as the light theme's --mrp-header-bg above: one fixed
+       navy "shell" that never changes with the theme toggle, so the
+       sidebar and top bar are always identically colored in both
+       modes (this was the actual bug before — sidebar used
+       --mrp-surface, header used --mrp-header-bg, two different
+       colors). Also brighter than the old near-black #071528 so it
+       doesn't disappear next to the equally-dark page background. */
+    --mrp-header-bg:     #1D54D8;
+    --mrp-header-text:   #FFFFFF;
+    --mrp-header-accent: #FFC94D;
+    --mrp-header-border: #3B72EA;
+
+    /* Data / KPI accent — mirrors primary */
+    --mrp-blue:          #3568DE;
+    --mrp-blue-light:    #FFC94D;
+    --mrp-blue-dark:     #1E45A8;
+    --mrp-blue-soft:     #17264A;
+
+    /* Secondary Accent — Gold */
+    --mrp-gold:          #FFC82D;
+    --mrp-gold-light:    #FFD966;
+    --mrp-gold-hover:    #B47521;
+    --mrp-gold-soft:     #2E2308;
+
+    /* Semantic */
+    --mrp-success:       #2FC48A;
+    --mrp-success-soft:  #0A2E22;
+    --mrp-danger:        #E4574C;
+    --mrp-danger-soft:   #2E1208;
+    --mrp-warning:       #E8BC60;
+    --mrp-warning-soft:  #2C1E05;
+    --mrp-info:          #38BDF8;
+    --mrp-info-soft:     #0F2A3A;
+
+    /* Text — restricted to the white / amber / light-green / cyan-400
+       family, as agreed. Primary text is white; secondary/muted are
+       white at reduced opacity (still "white", just dimmed for
+       hierarchy) rather than the old blue-gray, which was outside the
+       agreed palette. Links get cyan-400 explicitly (see the `a`
+       selector further down). --mrp-text-mint is a new token for
+       intentional light-green accent text (tags, positive inline
+       copy) distinct from --mrp-num-green, which is reserved for the
+       Number Color Rule specifically. */
+    --mrp-text-primary:   #F4F8FB;
+    --mrp-text-secondary: rgba(244, 248, 251, 0.74);
+    --mrp-text-muted:     rgba(244, 248, 251, 0.46);
+    --mrp-text-mint:      #6EE7B7;
+    --mrp-text-cyan:      #22D3EE;
+    --mrp-text-inverse:   #0A1930;
+    --mrp-text-on-primary:#FFFFFF;
+
+    /* Borders */
+    --mrp-border:         #1E3A5F;
+    --mrp-border-light:   #17273D;
+    --mrp-border-input:   #1E3A5F;
+    --mrp-border-focus:   #3568DE;
+
+    /* Nav — same value as light theme (unified chrome). Active tab
+       is amber in both modes, matching the reference app. */
+    --mrp-nav-bg:         #1D54D8;
+    --mrp-nav-icon:       #C3D7FF;
+    --mrp-nav-icon-active:#FFC94D;
+    --mrp-nav-label:      #6EE7B7;
+    --mrp-nav-label-active:#FFC94D;
+    --mrp-nav-active-bg:  rgba(255, 201, 77, 0.16);
+
+    /* "Viewing: [Company] — Exit" banner — amber, warmer/lighter than
+       the old near-black teal-soft so it reads as a highlight strip,
+       not another slab of near-black */
+    --mrp-banner-bg:      #FFF6E5;
+    --mrp-banner-text:    #8A5A0F;
+    --mrp-banner-border:  #F0DBAE;
+
+    /* --mrp-banner-bg:      rgba(255, 201, 77, 0.14);
+    --mrp-banner-text:    #FFCB57;
+    --mrp-banner-border:  rgba(255, 201, 77, 0.25); */
+
+    /* Progress / Reading bar */
+    --mrp-bar-bg:         #1E3A5F;
+    --mrp-bar-fill:       #3568DE;
+
+    /* Badge */
+    --mrp-badge-bg:       #17264A;
+    --mrp-badge-text:     #5F8AEE;
+
+    /* Data-table header — vivid primary blue, distinct from
+       --mrp-header-bg (the navy sidebar/top-bar shell). This is the
+       direct fix for "table headers need a different, more visible
+       color" — the old Loan Calculator table reused --mrp-header-bg
+       and disappeared against the equally-dark page. */
+    --mrp-table-head-bg:     #1B2F66;
+    --mrp-table-head-text:   #A5C0FF;
+    --mrp-table-head-border: #3F74F0;
+
+    /* ── Number Color Rule (mandatory — see header note) ────────── */
+    /* Note: --mrp-num-red (#F0847A) is a deliberate exception to the
+       "white/amber/green/cyan only" text rule above. Confirmed with
+       the business owner: this is a planning tool with no
+       pending/overdue concept — red here means negative cash flow /
+       funding shortfall / deficit, and amber means an
+       assumption-driven projected figure or the Worst-case column in
+       Sensitivity analysis. Keeping red distinct still matters: a
+       deficit month and a Worst-case projection are different
+       things, and collapsing both into amber would hide that. */
+    --mrp-num:            #F4F8FB;
+    --mrp-num-blue:       #63CBFA;
+    --mrp-num-green:      #5FDBAA;
+    --mrp-num-amber:      #E8BC60;
+    --mrp-num-red:        #F0847A;
+
+    /* Shadows */
+    --shadow-card:   0 1px 8px rgba(0, 0, 0, 0.30);
+    --shadow-button: 0 4px 14px rgba(53, 104, 222, 0.30);
+    --shadow-float:  0 8px 30px rgba(0, 0, 0, 0.40);
+    --shadow-header: 0 2px 12px rgba(0, 0, 0, 0.40);
+
+    --mrp-accent-1: #6B9BFF;
+    --mrp-accent-2: #2FD1B8;
+    --mrp-accent-3: #F2A33A;
+    --mrp-accent-4: #A78BFA;
+    --mrp-accent-5: #34B873;
+    --mrp-accent-6: #F472A8;
+}
+
+/* ============================================================
+   3. SHARED DESIGN TOKENS (both themes)
+   ============================================================ */
+:root {
+    /* Border radius */
+    --radius-sm:   6px;
+    --radius-md:   10px;
+    --radius-lg:   14px;
+    --radius-xl:   18px;
+    --radius-pill: 999px;
+
+    /* Spacing scale */
+    --space-1:  4px;
+    --space-2:  8px;
+    --space-3:  12px;
+    --space-4:  16px;
+    --space-5:  20px;
+    --space-6:  24px;
+    --space-8:  32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* Typography scale */
+    --text-xs:   11px;
+    --text-sm:   12px;
+    --text-base: 14px;
+    --text-md:   16px;
+    --text-lg:   18px;
+    --text-xl:   22px;
+    --text-2xl:  28px;
+    --text-3xl:  36px;
+    --text-4xl:  48px;
+
+    /* Font weights */
+    --fw-regular: 400;
+    --fw-medium:  500;
+    --fw-semibold:600;
+    --fw-bold:    700;
+
+    /* Transitions */
+    --transition-fast:  0.15s ease;
+    --transition-base:  0.25s ease;
+    --transition-slow:  0.4s ease;
+    --transition-theme: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+
+    /* Touch targets (mobile-first) */
+    --touch-target: 44px;
+
+    /* Z-index scale */
+    --z-base:     1;
+    --z-dropdown: 100;
+    --z-modal:    200;
+    --z-toast:    300;
+    --z-top:      400;
+}
+
+/* ============================================================
+   4. BASE RESET & GLOBAL STYLES
+   ============================================================ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    font-weight: var(--fw-regular);
+    background-color: var(--mrp-bg);
+    color: var(--mrp-text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    transition: var(--transition-theme);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Arabic / RTL language support */
+[lang="ar"],
+[dir="rtl"] {
+    font-family: 'Cairo', 'Inter', sans-serif;
+    direction: rtl;
+    text-align: right;
+}
+
+[dir="rtl"] .mrp-header__logo {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .mrp-nav__item {
+    flex-direction: column;
+}
+
+[dir="rtl"] .mrp-select {
+    background-position: left var(--space-3) center;
+    padding-left: var(--space-8);
+    padding-right: var(--space-4);
+}
+
+img, svg, video {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: var(--mrp-primary);
+    text-decoration: none;
+    transition: opacity var(--transition-fast);
+}
+
+a:hover { opacity: 0.8; }
+
+/* Dark mode: links use cyan-400, not the primary-blue used for
+   buttons/icons — keeps text on the agreed white/amber/green/cyan
+   palette rather than introducing a fifth hue for link text. */
+[data-theme="dark"] a {
+    color: var(--mrp-text-on-primary);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+input, select, textarea {
+    font-family: inherit;
+}
+
+/* ============================================================
+   4b. NUMBER COLOR RULE — mandatory for every number shown
+   anywhere in Magic ReveroPlanner (table cells, KPI values,
+   report totals). Choose by meaning, never by decoration.
+   ============================================================ */
+.mrp-num       { color: var(--mrp-num);       font-variant-numeric: tabular-nums; }
+.mrp-num-blue  { color: var(--mrp-num-blue);  font-variant-numeric: tabular-nums; }
+.mrp-num-green { color: var(--mrp-num-green); font-variant-numeric: tabular-nums; }
+.mrp-num-amber { color: var(--mrp-num-amber); font-variant-numeric: tabular-nums; }
+.mrp-num-red   { color: var(--mrp-num-red);   font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   4c. PAGE HEADER — used inside AppLayout's #header slot.
+   Keeps every page's title row (eyebrow, title, subtitle,
+   right-side actions) visually identical across the app.
+   ============================================================ */
+.mrp-header-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mrp-text-muted);
+    text-decoration: none;
+    margin-bottom: 10px;
+    transition: color var(--transition-fast);
+}
+.mrp-header-back:hover { color: var(--mrp-primary); }
+
+.mrp-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.mrp-header-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--mrp-primary);
+    margin-bottom: 4px;
+}
+
+.mrp-header-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--mrp-text-primary);
+    line-height: 1.2;
+}
+
+.mrp-header-sub {
+    font-size: 13px;
+    color: var(--mrp-text-muted);
+    margin-top: 2px;
+}
+
+.mrp-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* ============================================================
+   4d. GUARANTEED HAND-AUTHORED GRIDS
+   Do NOT use Tailwind's `grid grid-cols-*` for KPI rows or form
+   layouts in this project — hand-authored classes only. (Carried
+   over from CashVero, where Tailwind's utility-class generation
+   proved unreliable for exactly this purpose.)
+   ============================================================ */
+.mrp-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+@media (max-width: 720px) {
+    .mrp-kpi-row { grid-template-columns: 1fr; }
+}
+.mrp-kpi-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+@media (max-width: 900px) {
+    .mrp-kpi-row-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+    .mrp-kpi-row-4 { grid-template-columns: 1fr; }
+}
+
+.mrp-form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.mrp-form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.mrp-form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.mrp-form-grid-8-2-2 { display: grid; grid-template-columns: 4fr 1fr 1fr; gap: var(--space-4); }
+.mrp-form-grid-8-4   { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
+@media (max-width: 720px) {
+    .mrp-form-grid-2,
+    .mrp-form-grid-3,
+    .mrp-form-grid-4,
+    .mrp-form-grid-8-2-2,
+    .mrp-form-grid-8-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    /* a box that takes two columns must not bring a second column back */
+    .mrp-form-grid-4 > [style*="span 2"] { grid-column: auto !important; }
+}
+/* a form and its result next to each other; under each other when there is no room */
+.mrp-form-side { display: grid; align-items: start; gap: var(--space-4); grid-template-columns: var(--side, 380px) minmax(0, 1fr); }
+.mrp-form-side > * { min-width: 0; }
+@media (max-width: 1000px) { .mrp-form-side { grid-template-columns: minmax(0, 1fr); } }
+/* Add more named ratios here as real forms need them (Phase 2/3) —
+   don't reach for Tailwind's grid-cols-* as a shortcut. */
+
+.mrp-form-label {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-blue-dark);
+    margin-bottom: var(--space-1);
+}
+[data-theme="dark"] .mrp-form-label { color: var(--mrp-blue-light); }
+
+/* ============================================================
+   5. TYPOGRAPHY
+   ============================================================ */
+.mrp-h1 {
+    font-size: var(--text-4xl);
+    font-weight: var(--fw-bold);
+    color: var(--mrp-text-primary);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.mrp-h2 {
+    font-size: var(--text-3xl);
+    font-weight: var(--fw-bold);
+    color: var(--mrp-text-primary);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+}
+
+.mrp-h3 {
+    font-size: var(--text-xl);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+    line-height: 1.3;
+}
+
+.mrp-h4 {
+    font-size: var(--text-lg);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+}
+
+.mrp-label {
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--mrp-text-muted);
+}
+
+.mrp-body {
+    font-size: var(--text-base);
+    font-weight: var(--fw-regular);
+    color: var(--mrp-text-primary);
+    line-height: 1.7;
+}
+
+.mrp-body-sm {
+    font-size: var(--text-sm);
+    font-weight: var(--fw-regular);
+    color: var(--mrp-text-secondary);
+    line-height: 1.5;
+}
+
+.mrp-muted {
+    font-size: var(--text-sm);
+    color: var(--mrp-text-muted);
+}
+
+/* ============================================================
+   6. LAYOUT — APP SHELL
+   ============================================================ */
+.mrp-app {
+    min-height: 100vh;
+    background-color: var(--mrp-bg);
+    transition: var(--transition-theme);
+    display: flex;
+    flex-direction: column;
+}
+
+.mrp-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+}
+
+.mrp-container--wide {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+}
+
+.mrp-page {
+    flex: 1;
+    padding: var(--space-4) 0 var(--space-12);
+}
+
+/* ============================================================
+   7. HEADER / TOP BAR
+   ============================================================ */
+.mrp-header {
+    background-color: var(--mrp-header-bg);
+    padding: var(--space-4) var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--mrp-header-border);
+    box-shadow: var(--shadow-header);
+    position: sticky;
+    top: 0;
+    z-index: var(--z-dropdown);
+    transition: background-color var(--transition-slow);
+}
+
+.mrp-header__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.mrp-header__logo-img {
+    height: 28px;
+    width: auto;
+}
+
+.mrp-header__logo-text {
+    font-size: var(--text-lg);
+    font-weight: var(--fw-bold);
+    color: var(--mrp-header-text);
+    letter-spacing: -0.01em;
+}
+
+.mrp-header__logo-text span {
+    color: var(--mrp-header-accent);
+}
+
+.mrp-header__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+/* ============================================================
+   8. CARDS
+   ============================================================ */
+.mrp-card {
+    --ca: var(--mrp-accent-1);
+    background: var(--mrp-surface);
+    border: 1px solid color-mix(in srgb, var(--ca) 22%, var(--mrp-border));
+    border-top: 4px solid var(--ca);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4) var(--space-5);
+    box-shadow: 0 2px 10px rgba(16, 40, 100, 0.06);
+    transition: var(--transition-theme);
+}
+
+/* Coloured top border cycles by position so neighbouring cards differ */
+.mrp-card:nth-child(4n+2) { --ca: var(--mrp-accent-2); }
+.mrp-card:nth-child(4n+3) { --ca: var(--mrp-accent-3); }
+.mrp-card:nth-child(4n)   { --ca: var(--mrp-accent-4); }
+/* Optional explicit colour: add one of these classes to a card */
+.mrp-card.mrp-card--blue   { --ca: var(--mrp-accent-1); }
+.mrp-card.mrp-card--teal   { --ca: var(--mrp-accent-2); }
+.mrp-card.mrp-card--amber  { --ca: var(--mrp-accent-3); }
+.mrp-card.mrp-card--violet { --ca: var(--mrp-accent-4); }
+.mrp-card.mrp-card--green  { --ca: var(--mrp-accent-5); }
+.mrp-card.mrp-card--pink   { --ca: var(--mrp-accent-6); }
+
+/* KPI cards — thicker coloured top border + soft tinted background */
+.mrp-kpi-row > .mrp-card,
+.mrp-kpi-row-4 > .mrp-card {
+    border-top-width: 5px;
+    background: linear-gradient(145deg,
+        color-mix(in srgb, var(--ca) 14%, var(--mrp-surface)),
+        color-mix(in srgb, var(--ca) 3%, var(--mrp-surface)));
+}
+
+.mrp-card--primary {
+    background: var(--mrp-primary);
+    border-color: var(--mrp-primary-dark);
+    border-top-color: var(--mrp-primary-dark);
+    color: var(--mrp-text-inverse);
+}
+
+.mrp-card--primary .mrp-label,
+.mrp-card--primary .mrp-body,
+.mrp-card--primary .mrp-body-sm,
+.mrp-card--primary .mrp-muted {
+    color: rgba(255, 255, 255, 0.80);
+}
+
+.mrp-card--soft {
+    background: var(--mrp-primary-soft);
+    border-color: var(--mrp-border);
+}
+
+.mrp-card--surface-alt {
+    background: var(--mrp-surface-alt);
+    border-color: var(--mrp-border-light);
+}
+
+.mrp-card:hover {
+    box-shadow: var(--shadow-float);
+    transform: translateY(-1px);
+    transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+/* a window opened from inside a card covers the page, not only the card that moved */
+.mrp-card:has(.mrp-modal-overlay) { transform: none; transition: none; }
+
+/* ============================================================
+   9. PROGRESS / READING BAR
+   ============================================================ */
+.mrp-progress {
+    background: var(--mrp-bar-bg);
+    border-radius: var(--radius-pill);
+    height: 6px;
+    overflow: hidden;
+    transition: var(--transition-theme);
+}
+
+.mrp-progress__fill {
+    height: 100%;
+    background: var(--mrp-bar-fill);
+    border-radius: var(--radius-pill);
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), background var(--transition-slow);
+}
+
+/* Thicker variant for profile/stats */
+.mrp-progress--md {
+    height: 8px;
+}
+
+/* ============================================================
+   10. BUTTONS
+   ============================================================ */
+.mrp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    font-family: inherit;
+    font-weight: var(--fw-semibold);
+    font-size: var(--text-base);
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-5);
+    min-height: var(--touch-target);
+    min-width: var(--touch-target);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast), opacity var(--transition-fast), background-color var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+}
+
+.mrp-btn:active {
+    transform: scale(0.97);
+}
+
+.mrp-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* Primary */
+.mrp-btn--primary {
+    background: var(--mrp-primary);
+    color: var(--mrp-text-on-primary);
+    box-shadow: var(--shadow-button);
+}
+
+.mrp-btn--primary:hover {
+    background: var(--mrp-primary-dark);
+    box-shadow: var(--shadow-float);
+}
+
+/* Outline */
+.mrp-btn--outline {
+    background: transparent;
+    border-color: var(--mrp-primary);
+    color: var(--mrp-primary);
+}
+
+.mrp-btn--outline:hover {
+    background: var(--mrp-primary-soft);
+}
+
+/* Ghost */
+.mrp-btn--ghost {
+    background: transparent;
+    border-color: var(--mrp-border);
+    color: var(--mrp-text-secondary);
+}
+
+.mrp-btn--ghost:hover {
+    background: var(--mrp-surface-alt);
+    border-color: var(--mrp-border-input);
+}
+
+/* Danger */
+.mrp-btn--danger {
+    background: var(--mrp-danger);
+    color: #FFFFFF;
+    border-color: var(--mrp-danger);
+}
+
+.mrp-btn--danger:hover {
+    opacity: 0.88;
+}
+
+/* Pill variant */
+.mrp-btn--pill {
+    border-radius: var(--radius-pill);
+}
+
+/* Small */
+.mrp-btn--sm {
+    font-size: var(--text-sm);
+    padding: 0 var(--space-3);
+    min-height: 34px;
+}
+
+/* Full width */
+.mrp-btn--full {
+    width: 100%;
+}
+
+/* ============================================================
+   11. BADGES & CHIPS
+   ============================================================ */
+.mrp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    padding: 3px var(--space-3);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+}
+
+.mrp-badge--primary {
+    background: var(--mrp-badge-bg);
+    color: var(--mrp-badge-text);
+}
+
+.mrp-badge--success {
+    background: var(--mrp-success-soft);
+    color: var(--mrp-success);
+}
+
+.mrp-badge--danger {
+    background: var(--mrp-danger-soft);
+    color: var(--mrp-danger);
+}
+
+.mrp-badge--warning {
+    background: var(--mrp-warning-soft);
+    color: var(--mrp-warning);
+}
+
+.mrp-badge--info {
+    background: var(--mrp-info-soft);
+    color: var(--mrp-info);
+}
+
+/* ============================================================
+   12. FORM ELEMENTS
+   ============================================================ */
+.mrp-input {
+    width: 100%;
+    min-height: var(--touch-target);
+    background: var(--mrp-surface);
+    border: 1px solid var(--mrp-border-input);
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-4);
+    font-family: inherit;
+    font-size: var(--text-base);
+    font-weight: var(--fw-regular);
+    color: var(--mrp-text-primary);
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-theme);
+}
+
+.mrp-input:focus {
+    border-color: var(--mrp-border-focus);
+    box-shadow: 0 0 0 3px var(--mrp-primary-soft);
+}
+
+.mrp-input::placeholder {
+    color: var(--mrp-text-muted);
+}
+
+.mrp-textarea {
+    padding: var(--space-3) var(--space-4);
+    min-height: 100px;
+    resize: vertical;
+}
+
+.mrp-select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238A96A8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--space-3) center;
+    padding-right: var(--space-8);
+    cursor: pointer;
+}
+
+.mrp-form-group {
+    margin-bottom: var(--space-4);
+}
+
+.mrp-label-text {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    color: var(--mrp-text-secondary);
+    margin-bottom: var(--space-2);
+}
+
+.mrp-form-error {
+    font-size: var(--text-xs);
+    color: var(--mrp-danger);
+    margin-top: var(--space-1);
+}
+
+.mrp-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--mrp-border-light);
+}
+
+/* Multi-section form pattern (icon badge + title + subtitle), used
+   by forms with several distinct groups of fields — e.g. CompanyForm.
+   Each .mrp-form-section is its own .mrp-card. */
+.mrp-form-section + .mrp-form-section {
+    margin-top: var(--space-5);
+}
+
+.mrp-form-section__header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+}
+
+.mrp-form-section__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    background: var(--mrp-primary-soft);
+    color: var(--mrp-primary);
+}
+.mrp-form-section__icon--blue   { background: var(--mrp-blue-soft);    color: var(--mrp-blue-dark); }
+.mrp-form-section__icon--amber  { background: var(--mrp-warning-soft); color: var(--mrp-warning); }
+.mrp-form-section__icon--green  { background: var(--mrp-success-soft); color: var(--mrp-success); }
+.mrp-form-section__icon--neutral{ background: var(--mrp-surface-alt);  color: var(--mrp-text-secondary); }
+
+.mrp-form-section__title {
+    font-size: var(--text-base);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+}
+
+.mrp-form-section__sub {
+    font-size: var(--text-xs);
+    color: var(--mrp-text-muted);
+    margin-top: 1px;
+}
+
+/* Radio-style option card — used for Tax Configuration's two options */
+.mrp-option-card {
+    display: block;
+    border: 1px solid var(--mrp-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+.mrp-option-card:hover { border-color: var(--mrp-border-input); }
+.mrp-option-card--active {
+    border-color: var(--mrp-primary);
+    background: var(--mrp-primary-soft);
+}
+.mrp-option-card__title {
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+}
+.mrp-option-card--active .mrp-option-card__title { color: var(--mrp-primary); }
+.mrp-option-card__desc {
+    font-size: var(--text-xs);
+    color: var(--mrp-text-muted);
+    margin-top: 2px;
+}
+
+.mrp-form-hint {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--mrp-warning);
+    margin-top: var(--space-3);
+}
+
+/* ============================================================
+   13. SECTION HEADER
+   ============================================================ */
+.mrp-section {
+    margin-bottom: var(--space-4);
+}
+
+.mrp-section__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+}
+
+.mrp-section__title {
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--mrp-text-muted);
+}
+
+.mrp-section__link {
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    color: var(--mrp-primary);
+}
+
+/* ============================================================
+   14. BOTTOM NAVIGATION (Mobile)
+   ============================================================ */
+.mrp-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--mrp-nav-bg);
+    border-top: 1px solid var(--mrp-header-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: var(--space-2) 0;
+    padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+    z-index: var(--z-dropdown);
+    transition: var(--transition-theme);
+}
+
+.mrp-nav__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: var(--touch-target);
+    min-height: var(--touch-target);
+    justify-content: center;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-2);
+    transition: opacity var(--transition-fast);
+    text-decoration: none;
+}
+
+.mrp-nav__icon {
+    font-size: 20px;
+    color: var(--mrp-nav-icon);
+    transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.mrp-nav__item--active .mrp-nav__icon {
+    color: var(--mrp-nav-icon-active);
+    transform: scale(1.1);
+}
+
+.mrp-nav__label {
+    font-size: 10px;
+    font-weight: var(--fw-medium);
+    color: var(--mrp-nav-label);
+    letter-spacing: 0.03em;
+}
+
+.mrp-nav__item--active .mrp-nav__label {
+    color: var(--mrp-nav-label-active);
+    font-weight: var(--fw-semibold);
+}
+
+/* ============================================================
+   15. THEME SWITCHER COMPONENT
+   ============================================================ */
+.mrp-theme-switcher {
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding: 3px;
+    background: rgba(0, 0, 0, 0.20);
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.mrp-theme-btn {
+    font-family: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.mrp-theme-btn--active {
+    background: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+}
+
+/* ============================================================
+   16. LANGUAGE SWITCHER
+   ============================================================ */
+.mrp-lang-switcher {
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+}
+
+.mrp-lang-btn {
+    font-family: inherit;
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    min-height: 30px;
+}
+
+.mrp-lang-btn--active {
+    background: var(--mrp-primary);
+    color: #FFFFFF;
+    border-color: var(--mrp-primary);
+}
+
+/* ============================================================
+   17. NOTIFICATION BELL + BADGE DOT
+   ============================================================ */
+.mrp-bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: background var(--transition-fast);
+    color: var(--mrp-header-text);
+    font-size: 18px;
+}
+
+.mrp-bell:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.mrp-bell__dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    background: var(--mrp-danger);
+    border-radius: 50%;
+    border: 2px solid var(--mrp-header-bg);
+}
+
+/* ============================================================
+   18. ALERT BANNERS
+   ============================================================ */
+.mrp-alert {
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    border: 1px solid;
+}
+
+.mrp-alert--success {
+    background: var(--mrp-success-soft);
+    border-color: var(--mrp-success);
+    color: var(--mrp-success);
+}
+
+.mrp-alert--danger {
+    background: var(--mrp-danger-soft);
+    border-color: var(--mrp-danger);
+    color: var(--mrp-danger);
+}
+
+.mrp-alert--warning {
+    background: var(--mrp-warning-soft);
+    border-color: var(--mrp-warning);
+    color: var(--mrp-warning);
+}
+
+.mrp-alert--info {
+    background: var(--mrp-info-soft);
+    border-color: var(--mrp-info);
+    color: var(--mrp-info);
+}
+
+.mrp-alert__icon  { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.mrp-alert__body  { flex: 1; }
+
+.mrp-alert__title {
+    font-size: var(--text-base);
+    font-weight: var(--fw-semibold);
+    margin-bottom: 2px;
+}
+
+.mrp-alert__message {
+    font-size: var(--text-sm);
+    opacity: 0.85;
+}
+
+/* ============================================================
+   19. AVATAR
+   ============================================================ */
+.mrp-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--mrp-primary-soft);
+    border: 1px solid var(--mrp-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-primary);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.mrp-avatar--sm {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+}
+
+.mrp-avatar--lg {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+}
+
+.mrp-avatar--xl {
+    width: 80px;
+    height: 80px;
+    font-size: 28px;
+}
+
+/* ============================================================
+   20. STATS ROW (Dashboard)
+   ============================================================ */
+.mrp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.mrp-stat {
+    --ca: var(--mrp-accent-1);
+    background: linear-gradient(145deg,
+        color-mix(in srgb, var(--ca) 14%, var(--mrp-surface)),
+        color-mix(in srgb, var(--ca) 3%, var(--mrp-surface)));
+    border: 1px solid color-mix(in srgb, var(--ca) 28%, var(--mrp-border));
+    border-top: 5px solid var(--ca);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    text-align: center;
+    transition: var(--transition-theme);
+}
+.mrp-stat:nth-child(3n+2) { --ca: var(--mrp-accent-2); }
+.mrp-stat:nth-child(3n)   { --ca: var(--mrp-accent-3); }
+
+.mrp-stat__number {
+    font-size: var(--text-xl);
+    font-weight: var(--fw-bold);
+    color: var(--mrp-primary);
+    line-height: 1.2;
+}
+
+.mrp-stat__label {
+    font-size: var(--text-xs);
+    color: var(--mrp-text-muted);
+    margin-top: 2px;
+    font-weight: var(--fw-medium);
+}
+
+/* ============================================================
+   21. EMPTY STATE
+   ============================================================ */
+.mrp-empty {
+    text-align: center;
+    padding: var(--space-10) var(--space-6);
+    color: var(--mrp-text-muted);
+}
+
+.mrp-empty__icon {
+    font-size: 40px;
+    margin-bottom: var(--space-4);
+    display: block;
+    opacity: 0.5;
+    color: var(--mrp-text-muted);
+}
+
+.mrp-empty__title {
+    font-size: var(--text-lg);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-secondary);
+    margin-bottom: var(--space-2);
+}
+
+.mrp-empty__sub {
+    font-size: var(--text-base);
+    color: var(--mrp-text-muted);
+}
+
+/* ============================================================
+   22. DIVIDER
+   ============================================================ */
+.mrp-divider {
+    height: 1px;
+    background: var(--mrp-border-light);
+    margin: var(--space-4) 0;
+    border: none;
+}
+
+/* ============================================================
+   23. LOADING SKELETON
+   ============================================================ */
+@keyframes mrp-skeleton-pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+}
+
+.mrp-skeleton {
+    background: var(--mrp-surface-alt);
+    border-radius: var(--radius-md);
+    animation: mrp-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+.mrp-skeleton--text {
+    height: 14px;
+    width: 100%;
+    margin-bottom: var(--space-2);
+}
+
+.mrp-skeleton--text-sm {
+    height: 12px;
+    width: 60%;
+}
+
+.mrp-skeleton--card {
+    height: 100px;
+    width: 100%;
+    border-radius: var(--radius-lg);
+}
+
+.mrp-skeleton--avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+/* ============================================================
+   24. TOAST NOTIFICATIONS
+   ============================================================ */
+.mrp-toast-container {
+    position: fixed;
+    top: var(--space-5);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    pointer-events: none;
+    width: min(90vw, 360px);
+}
+
+.mrp-toast {
+    background: var(--mrp-surface);
+    border: 1px solid var(--mrp-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    box-shadow: var(--shadow-float);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    pointer-events: all;
+    animation: mrp-toast-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes mrp-toast-in {
+    from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mrp-toast--success { border-color: var(--mrp-success); }
+.mrp-toast--danger  { border-color: var(--mrp-danger); }
+.mrp-toast--info    { border-color: var(--mrp-info); }
+
+.mrp-toast__icon  { font-size: 18px; flex-shrink: 0; }
+.mrp-toast__body  { flex: 1; }
+.mrp-toast__title { font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--mrp-text-primary); }
+.mrp-toast__msg   { font-size: var(--text-xs); color: var(--mrp-text-muted); margin-top: 2px; }
+
+/* ============================================================
+   25. MODAL / BOTTOM SHEET
+   ============================================================ */
+.mrp-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.mrp-sheet {
+    background: var(--mrp-surface);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: var(--space-5) var(--space-5);
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.mrp-sheet__handle {
+    width: 36px;
+    height: 4px;
+    background: var(--mrp-border);
+    border-radius: var(--radius-pill);
+    margin: 0 auto var(--space-4);
+}
+
+.mrp-sheet__title {
+    font-size: var(--text-lg);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+    margin-bottom: var(--space-4);
+}
+
+/* ============================================================
+   26. ONBOARDING THEME PICKER (first launch)
+   ============================================================ */
+.mrp-theme-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin: var(--space-6) 0;
+}
+
+.mrp-theme-option {
+    border: 2px solid var(--mrp-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.mrp-theme-option:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-float);
+}
+
+.mrp-theme-option--selected {
+    border-color: var(--mrp-primary);
+    box-shadow: 0 0 0 3px var(--mrp-primary-soft);
+}
+
+.mrp-theme-option__preview {
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+}
+
+.mrp-theme-option__preview--navy {
+    background: #0F2044;
+}
+
+.mrp-theme-option__preview--dark {
+    background: #141D2B;
+}
+
+.mrp-theme-option__bar {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 6px;
+}
+
+.mrp-theme-option__bar--navy { background: #0F2044; border-bottom: 1px solid #1a3060; }
+.mrp-theme-option__bar--dark { background: #111827; border-bottom: 1px solid #1F2D42; }
+
+.mrp-theme-option__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1D9E75;
+}
+
+.mrp-theme-option__body {
+    flex: 1;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mrp-theme-option__line {
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+}
+
+.mrp-theme-option__line--short { width: 55%; }
+.mrp-theme-option__line--accent { background: #1D9E75; width: 35%; }
+
+.mrp-theme-option__label {
+    padding: var(--space-2) var(--space-3);
+    text-align: center;
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+    background: var(--mrp-surface);
+}
+
+/* ============================================================
+   27. UTILITY CLASSES
+   ============================================================ */
+
+/* Spacing */
+.mt-1 { margin-top: var(--space-1); }
+.mt-2 { margin-top: var(--space-2); }
+.mt-3 { margin-top: var(--space-3); }
+.mt-4 { margin-top: var(--space-4); }
+.mb-1 { margin-bottom: var(--space-1); }
+.mb-2 { margin-bottom: var(--space-2); }
+.mb-3 { margin-bottom: var(--space-3); }
+.mb-4 { margin-bottom: var(--space-4); }
+
+/* Display */
+.flex           { display: flex; }
+.flex-col       { flex-direction: column; }
+.items-center   { align-items: center; }
+.items-start    { align-items: flex-start; }
+.justify-between{ justify-content: space-between; }
+.justify-center { justify-content: center; }
+.gap-2          { gap: var(--space-2); }
+.gap-3          { gap: var(--space-3); }
+.gap-4          { gap: var(--space-4); }
+.grid           { display: grid; }
+.grid-2         { grid-template-columns: repeat(2, 1fr); }
+.grid-3         { grid-template-columns: repeat(3, 1fr); }
+.flex-1         { flex: 1; }
+.flex-shrink-0  { flex-shrink: 0; }
+
+/* Text */
+.text-center    { text-align: center; }
+.text-right     { text-align: right; }
+.text-primary   { color: var(--mrp-primary); }
+.text-muted     { color: var(--mrp-text-muted); }
+.text-secondary { color: var(--mrp-text-secondary); }
+.fw-semibold    { font-weight: var(--fw-semibold); }
+.fw-bold        { font-weight: var(--fw-bold); }
+
+/* Overflow */
+.truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Misc */
+.w-full       { width: 100%; }
+.rounded-pill { border-radius: var(--radius-pill); }
+.hidden       { display: none; }
+.sr-only      { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.opacity-60   { opacity: 0.6; }
+
+/* ============================================================
+   28. ANIMATIONS
+   ============================================================ */
+@keyframes mrp-fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.mrp-fade-in {
+    animation: mrp-fade-in 0.3s ease;
+}
+
+@keyframes mrp-pulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.05); }
+}
+
+.mrp-pulse {
+    animation: mrp-pulse 0.4s ease;
+}
+
+/* ============================================================
+   29. RESPONSIVE — TABLET & DESKTOP
+   ============================================================ */
+@media (min-width: 640px) {
+    .mrp-container {
+        padding: 0 var(--space-6);
+    }
+
+    .mrp-h1 { font-size: 52px; }
+    .mrp-h2 { font-size: 40px; }
+
+    .mrp-stats {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .mrp-nav {
+        display: none; /* Hidden on tablet+ — replaced by sidebar */
+    }
+}
+
+@media (min-width: 1024px) {
+    .mrp-container--wide {
+        padding: 0 var(--space-8);
+    }
+}
+
+/* ============================================================
+   30. SAFE AREA — iPhone notch & home bar
+   ============================================================ */
+.mrp-app {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+/* ============================================================
+   31. AUTH FORM — shared Login / Forgot / Reset / Verify
+   ============================================================ */
+.mrp-login__status {
+    background: var(--mrp-success-soft);
+    color: var(--mrp-success);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-medium);
+    margin-bottom: var(--space-4);
+    text-align: center;
+}
+.mrp-login__status--warn {
+    background: var(--mrp-warning-soft, #FEF3DC);
+    color: var(--mrp-warning, #E8A020);
+}
+.mrp-login__form { display: flex; flex-direction: column; gap: var(--space-1); }
+.mrp-login__label {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--mrp-text-muted);
+    margin-bottom: var(--space-2);
+}
+.mrp-login__input-wrap { position: relative; display: flex; align-items: center; }
+.mrp-login__input-icon {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--mrp-text-muted);
+    pointer-events: none;
+}
+[dir="rtl"] .mrp-login__input-icon { left: auto; right: var(--space-3); }
+.mrp-login__input {
+    width: 100%;
+    min-height: var(--touch-target);
+    background: var(--mrp-surface-alt);
+    border: 1px solid var(--mrp-border-input);
+    border-radius: var(--radius-md);
+    padding: 0 var(--space-4) 0 calc(var(--space-3) + 16px + var(--space-3));
+    font-family: inherit;
+    font-size: var(--text-base);
+    color: var(--mrp-text-primary);
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+[dir="rtl"] .mrp-login__input {
+    padding: 0 calc(var(--space-3) + 16px + var(--space-3)) 0 var(--space-4);
+}
+.mrp-login__input--code {
+    text-align: center;
+    letter-spacing: 0.35em;
+    font-size: var(--text-xl);
+    font-weight: var(--fw-bold);
+    font-family: 'Courier New', Courier, monospace;
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+}
+.mrp-login__input:focus {
+    border-color: var(--mrp-primary);
+    box-shadow: 0 0 0 3px var(--mrp-primary-soft);
+}
+.mrp-login__input--error { border-color: var(--mrp-danger); }
+.mrp-login__error { font-size: var(--text-xs); color: var(--mrp-danger); margin-top: var(--space-1); }
+.mrp-login__submit { font-size: var(--text-md); letter-spacing: 0.02em; gap: var(--space-2); margin-top: var(--space-2); }
+.mrp-login__spinner { animation: mrp-spin 0.8s linear infinite; }
+@keyframes mrp-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.mrp-login__row-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+.mrp-login__link-btn {
+    background: none;
+    border: none;
+    font-size: var(--text-sm);
+    color: var(--mrp-primary);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+.mrp-login__link-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ============================================================
+   32. DATA TABLES — shared list/table pattern
+   ─────────────────────────────────────────────────────────────
+   Agreed replacement for the old one-off table styling that lived
+   inline in LoanEngine/Index.vue (--loan-table-bar reusing the
+   header/nav chrome color, which made table headers blend into
+   the rest of the UI instead of standing apart). Every table from
+   Phase 3 onward (Projects, Saleable Areas, Construction Plan,
+   Expenses, Sensitivity…) uses this instead of hand-rolled markup.
+
+   Header uses its OWN token pair (--mrp-table-head-bg /
+   --mrp-table-head-text), deliberately distinct from
+   --mrp-header-bg/--mrp-nav-bg (the sidebar/top-bar "shell" color)
+   — that's the "different color, more visible" fix. Body cells and
+   row states use the normal surface/border/text tokens so the table
+   still belongs to the current theme, it's only the header bar that
+   breaks away for legibility and hierarchy.
+   ============================================================ */
+.mrp-table-wrap {
+    background: var(--mrp-surface);
+    border: 1px solid color-mix(in srgb, var(--mrp-table-head-border) 22%, var(--mrp-border));
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.mrp-table-scroll {
+    overflow-x: auto;
+    max-height: var(--mrp-table-max-h);
+    overflow-y: auto;
+}
+
+.mrp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+    white-space: nowrap;
+}
+
+.mrp-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--mrp-table-head-bg);
+    color: var(--mrp-table-head-text);
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: var(--text-xs);
+    font-weight: var(--fw-bold);
+    padding: var(--space-4) var(--space-4);
+    height: var(--mrp-table-head-h);
+    border-bottom: 3px solid var(--mrp-table-head-border);
+    white-space: nowrap;
+}
+[dir="rtl"] .mrp-table thead th { text-align: right; }
+.mrp-table thead th.mrp-table-num { text-align: right; }
+[dir="rtl"] .mrp-table thead th.mrp-table-num { text-align: left; }
+
+.mrp-table tbody td {
+    padding: var(--space-3) var(--space-4);
+    color: var(--mrp-text-primary);
+    border-bottom: 1px solid var(--mrp-border-light);
+    vertical-align: middle;
+}
+.mrp-table tbody td.mrp-table-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+[dir="rtl"] .mrp-table tbody td.mrp-table-num { text-align: left; }
+
+.mrp-table tbody tr:last-child td { border-bottom: none; }
+
+.mrp-table tbody tr {
+    transition: background var(--transition-fast);
+}
+.mrp-table tbody tr:hover td {
+    background: var(--mrp-surface-hover);
+}
+/* the name of a row or a card that opens on a click: it opens it with the keyboard too */
+.mrp-row-open { padding: 0; border: 0; background: none; font: inherit; font-weight: var(--fw-semibold); color: inherit; text-align: start; text-decoration: none; cursor: pointer; border-radius: var(--radius-sm); min-width: 0; }
+
+.mrp-table tbody tr.mrp-table-row--link {
+    cursor: pointer;
+}
+
+/* Zebra striping — opt-in via .mrp-table--zebra, for dense/long
+   tables (amortisation schedules, collection schedules) where a
+   plain hover state alone isn't enough to track a row across many
+   numeric columns */
+.mrp-table--zebra tbody tr:nth-child(even) td {
+    background: var(--mrp-surface-alt);
+}
+.mrp-table--zebra tbody tr:nth-child(even):hover td {
+    background: var(--mrp-surface-hover);
+}
+
+/* Totals / summary row — pinned to the bottom, visually heavier */
+.mrp-table tfoot td {
+    padding: var(--space-3) var(--space-4);
+    font-weight: var(--fw-bold);
+    background: var(--mrp-surface-alt);
+    border-top: 2px solid var(--mrp-border);
+    color: var(--mrp-text-primary);
+}
+.mrp-table tfoot td.mrp-table-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+[dir="rtl"] .mrp-table tfoot td.mrp-table-num { text-align: left; }
+
+/* Compact variant — dense schedules with many columns (amortisation,
+   installment plans) where the default padding wastes width */
+.mrp-table--compact thead th,
+.mrp-table--compact tbody td,
+.mrp-table--compact tfoot td {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+}
+
+/* Small inline icon/label pairing inside a first cell (row identity),
+   matching the avatar+name pattern already used on Company/User rows */
+.mrp-table-cell-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: var(--fw-semibold);
+}
+
+/* ============================================================
+   13. INSTALLMENT PLAN — LIVE RUNNING TOTAL
+   Sticky card pinned near the top of the viewport as the user
+   scrolls through PlanForm's sections (Signing/Reservation,
+   Installments, Annual, Delivery, Maintenance), so they always see
+   how close to 100% they are without adding it up themselves or
+   scrolling back to check. 72px clears the app's own sticky top bar
+   (.mrp-header, ~60px) with a small gap.
+   ============================================================ */
+.mrp-plan-total {
+    position: sticky;
+    top: 72px;
+    z-index: 5;
+    border-width: 2px;
+    border-style: solid;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.mrp-plan-total__row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.mrp-plan-total--ok {
+    border-color: var(--mrp-success);
+    background: var(--mrp-success-soft);
+}
+
+.mrp-plan-total--under {
+    border-color: var(--mrp-warning);
+    background: var(--mrp-warning-soft);
+}
+
+.mrp-plan-total--over {
+    border-color: var(--mrp-danger);
+    background: var(--mrp-danger-soft);
+}
+
+/* ============================================================
+   27. SETTINGS ADD/EDIT MODAL (desktop-centered)
+   Distinct from .mrp-overlay/.mrp-sheet above (that pair is the
+   mobile bottom-sheet nav pattern) — this is a centered dialog for
+   the single-page Settings CRUD screens (Expense Categories,
+   Manpower, Fixed Assets) where "add" and "edit" share one form in
+   one modal rather than separate pages.
+   ============================================================ */
+.mrp-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: var(--z-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+}
+
+.mrp-modal-card {
+    background: var(--mrp-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-float);
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: var(--space-5);
+}
+
+.mrp-modal-card__title {
+    font-size: var(--text-lg);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-primary);
+    margin: 0 0 var(--space-4);
+}
+
+/* ============================================================
+   28. ICON BUTTON / LINK BUTTON
+   Small inline actions for list rows — the pencil/x pattern used
+   throughout Settings (Expense Categories, Manpower, Fixed Assets)
+   and "+ Add ___" affordances nested inside a card, both lighter
+   weight than a full .mrp-btn.
+   ============================================================ */
+.mrp-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: var(--radius-md);
+    color: var(--mrp-text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.mrp-icon-btn:hover {
+    background: var(--mrp-surface-alt);
+    color: var(--mrp-primary);
+}
+
+.mrp-icon-btn--danger:hover {
+    background: var(--mrp-danger-soft);
+    color: var(--mrp-danger);
+}
+
+.mrp-link-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: var(--mrp-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.mrp-link-btn:hover {
+    text-decoration: underline;
+}
+
+/* ============================================================
+   29. PROJECT NAV (Study Info / Sales Projections / ... / Results)
+   Sticky strip scoped to a single project, sitting below the main
+   app header (72px clears it, same offset used by the Installment
+   Plan running-total card). Data-driven — see ProjectNav.vue for
+   why only some tabs are clickable.
+   ============================================================ */
+.mrp-project-nav {
+    position: sticky;
+    top: 72px;
+    z-index: 8;
+    background: var(--mrp-surface);
+    border-bottom: 1px solid var(--mrp-border);
+    margin: 0 0 var(--space-5);
+}
+
+/* Desktop: the study steps live in the left sidebar, so hide this strip */
+@media (min-width: 768px) {
+    .mrp-project-nav { display: none; }
+}
+
+.mrp-project-nav__scroll {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    overflow-x: auto;
+    padding: var(--space-2) 0;
+}
+
+.mrp-project-nav__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--mrp-text-secondary);
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+a.mrp-project-nav__tab:hover {
+    background: var(--mrp-surface-alt);
+    color: var(--mrp-primary);
+}
+
+.mrp-project-nav__tab--active {
+    color: var(--mrp-primary);
+    background: var(--mrp-primary-soft);
+}
+
+.mrp-project-nav__tab--disabled {
+    color: var(--mrp-text-muted);
+    cursor: default;
+    opacity: 0.6;
+}
+
+.mrp-project-nav__tab--output {
+    color: var(--mrp-header-accent);
+    cursor: default;
+    opacity: 0.75;
+}
+
+.mrp-project-nav__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--mrp-border);
+    flex-shrink: 0;
+}
+
+.mrp-project-nav__dot--on {
+    background: var(--mrp-success);
+}
+
+.mrp-project-nav__spacer {
+    flex: 1;
+    min-width: var(--space-4);
+}
+
+/* ============================================================
+   30. COMPUTED DATE (offset -> real calendar month)
+   Every month-offset field must show its resolved calendar month
+   next to it — non-negotiable per the workflow discussion. One
+   consistent look everywhere: a small pill, not just muted text,
+   so it reads as "this is the actual date" rather than a footnote.
+   ============================================================ */
+.mrp-computed-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: var(--space-1);
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--mrp-primary-soft);
+    color: var(--mrp-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+}
+
+/* ============================================================
+   END OF REVOPLANNER — app.css
+   ============================================================ */
+/* Name-only settings lists: the name takes the room, the two buttons stay on one line (phones). */
+.mrp-table--names tbody td:first-child { width: 100%; overflow-wrap: anywhere; }
+.mrp-table--names tbody td:last-child { width: 1%; white-space: nowrap; }
+
+/* ── List pages and period tables (Sales Plan, Rent Plan) ────────── */
+.ls-toolbar { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.ls-toolbar .mrp-select, .ls-filters .mrp-select { width: auto; }
+.ls-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5); }
+.ls-kpi { padding: var(--space-3) var(--space-4); min-width: 0; }
+.ls-kpi p { margin: 0; }
+.ls-kpi__value { font-size: var(--text-xl); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
+.ls-filters { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-3); }
+.ls-filters__end { margin-inline-start: auto; }
+.ls-search { flex: 1 1 220px; }
+.ls-num { text-align: end !important; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ls-actions { white-space: nowrap; }
+.ls-empty-cell { color: var(--mrp-text-secondary); }
+.ls-row-actions { display: flex; gap: var(--space-2); align-items: center; }
+.ls-row-actions .mrp-btn { white-space: nowrap; }
+/* the plan lists are wide: tighter cells, names and headings may wrap, and the buttons stay in sight
+   when a small screen still has to scroll */
+.mrp-table.ls-table thead th { padding-inline: 8px; white-space: normal; vertical-align: bottom; letter-spacing: normal; }
+.mrp-table.ls-table tbody td, .mrp-table.ls-table tfoot td { padding-inline: 8px; }
+.mrp-table.ls-table tbody td.ls-wrap { white-space: normal; min-width: 96px; }
+.mrp-table.ls-table tbody td.ls-actions, .mrp-table.ls-table thead th:last-child { position: sticky; inset-inline-end: 0; }
+.mrp-table.ls-table tbody td.ls-actions { background: var(--mrp-surface); }
+.ls-table .ls-row-actions { gap: 6px; }
+/* on a phone the table scrolls sideways: names stay readable and the buttons do not cover them */
+@media (max-width: 640px) {
+    .mrp-table.ls-table tbody td.ls-wrap { min-width: 140px; }
+    .mrp-table.ls-table tbody td.ls-actions, .mrp-table.ls-table thead th:last-child { position: static; }
+}
+.ls-confirm__icon { color: var(--mrp-danger); margin-inline-end: 6px; }
+.ls-confirm__message { margin: 0 0 var(--space-2); color: var(--mrp-text-primary); overflow-wrap: anywhere; }
+.ls-confirm__note { margin: 0; color: var(--mrp-text-secondary); }
+.ls-confirm__actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+
+/* ============================================================
+   PRINT — a page on paper: its numbers, without the buttons and the steps
+   ============================================================ */
+@media print {
+    @page { size: A4; margin: 12mm; }
+    html, body { background: #fff; }
+    body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .mrp-btn, .mrp-project-nav, .mrp-header-back { display: none !important; }
+    .mrp-card { break-inside: auto; box-shadow: none; }
+}

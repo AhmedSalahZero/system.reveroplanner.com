@@ -1,0 +1,1 @@
+import{Q as r,S as o}from"./app-BVQWb3nq.js";const t={preserveScroll:!0,onSuccess:()=>o(),onError:()=>r(()=>document.querySelector('[data-test="errors"], [data-test="permit-error"]')?.scrollIntoView?.({block:"center"}))};export{t as s};
